@@ -1,0 +1,1818 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FBF7FB">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="時念">
+<meta name="description" content="時念 TIME NOTE：記住家人好友的生日（國曆＋農曆）、紀念日、倒數">
+<title>時念 TIME NOTE</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap">
+<style>
+/*
+VOICE  溫柔、可愛，給家人用的日子提醒
+IDEA   一疊會翻面的漸層小卡，像夜空裡的星星便條
+PICTURE 卡片本身就是畫面：漸層底＋漸層粗框＋往下一層影子＋星星點綴
+COLOUR 夜空雲深紫＋金色字＋粉紅小星；四套色系任選
+TYPE   Noto Sans TC 特粗 900
+LAYOUT 手機一欄、浮動膠囊分頁列、每個欄位一張框框卡片
+*/
+:root{color-scheme:light}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#E9E2F2}
+body{font-family:'Noto Sans TC',system-ui,-apple-system,'PingFang TC','Microsoft JhengHei',sans-serif;overflow:hidden;-webkit-text-size-adjust:100%}
+button,input,textarea,select{font-family:inherit}
+button{cursor:pointer;color:inherit;-webkit-user-select:none;user-select:none}
+#app{position:relative;margin:0 auto;max-width:480px;height:100%;height:100dvh;overflow:hidden;color:var(--text);background:var(--page)}
+#app,.pv{--text:#192A51;--sub:#6B6385;--sub2:#5E5878;--accent:#5B4A8E;
+  --panelBg:linear-gradient(#FFFFFF,#FFFFFF) padding-box,linear-gradient(90deg,#DCCFF0,#D3DBF3) border-box;--panelSh:0 4px 0 #EEE6F3;
+  --row:#FBF7FB;--rowBd:#E6DDF3;--dash:#C7B4F0;--circle:#FFFFFF;--chipBg:#FFFFFF;
+  --nav:linear-gradient(#FFFFFF,#FFFFFF) padding-box,linear-gradient(90deg,#C7B4F0,#B9C4F2,#A9C4F2) border-box;--navSh:0 10px 24px rgba(150,122,161,.25);--tabOff:#5E5878;
+  --segBg:linear-gradient(#FFFFFF,#FFFFFF) padding-box,linear-gradient(90deg,#C7B4F0,#B9C4F2,#A9C4F2) border-box;
+  --segOn:linear-gradient(135deg,#2B2F6B,#5B4A8E 60%,#8C6BB0);--segOnSh:inset 0 -3px 0 rgba(27,29,69,.6),inset 0 1px 0 rgba(255,255,255,.18);
+  --optOff:linear-gradient(#FFFFFF,#FFFFFF) padding-box,linear-gradient(90deg,#E6DDF3,#E6DDF3) border-box;--optOffC:#4A4466;--optOffSh:0 3px 0 #EEE6F3;
+  --optOn:linear-gradient(135deg,#2B2F6B,#5B4A8E 60%,#8C6BB0) padding-box,linear-gradient(90deg,#FFD27A,#FFB3CF,#C7B4F0) border-box;--optOnSh:0 3px 0 #1B1D45;
+  --tileOff:linear-gradient(#FBF7FB,#FBF7FB) padding-box,linear-gradient(90deg,#E6DDF3,#E6DDF3) border-box;--tileOn:linear-gradient(#FFFFFF,#FFFFFF) padding-box,linear-gradient(90deg,#2B2F6B,#5B4A8E) border-box;--tileOnSh:0 3px 0 #1B1D45;
+  --swOff:#E6DDF3;--sheet:#FBF7FB;--fadeC:251,247,251;--inpPh:#8E87A6;
+  --b3l:linear-gradient(135deg,#FFFFFF,#F5E6E8 60%,#E6DDF3) padding-box,linear-gradient(90deg,#C7B4F0,#B9C4F2,#A9C4F2) border-box;--b3lSh:rgb(170,161,200);--b3lC:#192A51;
+  --z:1}
+#app[data-dark],.pv[data-dark]{--text:#F3EEFF;--sub:#B9B3D6;--sub2:#DCD6F5;--accent:#FFD27A;
+  --panelBg:linear-gradient(#1C1F31,#1C1F31) padding-box,linear-gradient(90deg,#3E3868,#2F3C64) border-box;--panelSh:0 4px 0 #0B0C14;
+  --row:#23263A;--rowBd:#3A3560;--dash:#5B4A8E;--circle:#2E3148;--chipBg:#23263A;
+  --nav:linear-gradient(#1C1F31,#1C1F31) padding-box,linear-gradient(90deg,#FFD27A,#FFB3CF,#C7B4F0) border-box;--navSh:0 10px 24px rgba(0,0,0,.45);--tabOff:#B9B3D6;
+  --segBg:linear-gradient(#1B1E2E,#1B1E2E) padding-box,linear-gradient(90deg,#FFD27A,#FFB3CF,#C7B4F0) border-box;
+  --segOn:linear-gradient(135deg,#433A7A,#5B4A8E 60%,#8C6BB0);--segOnSh:inset 0 -3px 0 rgba(18,20,31,.55),0 0 14px rgba(199,180,240,.3);
+  --optOff:linear-gradient(#23263A,#23263A) padding-box,linear-gradient(90deg,#3A3F5C,#3A3F5C) border-box;--optOffC:#C9C4E6;--optOffSh:0 3px 0 #161826;
+  --optOn:linear-gradient(135deg,#433A7A,#5B4A8E 60%,#8C6BB0) padding-box,linear-gradient(90deg,#FFD27A,#FFB3CF,#C7B4F0) border-box;--optOnSh:0 3px 0 rgba(199,180,240,.35),0 0 14px rgba(199,180,240,.25);
+  --tileOff:linear-gradient(#23263A,#23263A) padding-box,linear-gradient(90deg,#3A3F5C,#3A3F5C) border-box;--tileOn:linear-gradient(#1B1E2E,#1B1E2E) padding-box,linear-gradient(90deg,#FFD27A,#C7B4F0) border-box;--tileOnSh:0 3px 0 rgba(199,180,240,.35);
+  --swOff:#2C3047;--sheet:#181B2C;--fadeC:24,27,46;--inpPh:#8E89AE;
+  --b3l:linear-gradient(135deg,#2E2758,#433A7A) padding-box,linear-gradient(90deg,#FFD27A,#FFB3CF,#C7B4F0) border-box;--b3lSh:#0B0C14;--b3lC:#FFD27A}
+.hs{scrollbar-width:none}.hs::-webkit-scrollbar{display:none}
+.scr{position:absolute;inset:0;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+.sc{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.zz{zoom:var(--z)}
+.star{flex-shrink:0}
+h1,h2{margin:0;font-weight:900}
+/* 欄位框框卡片 */
+.panel{border-radius:24px;border:2px solid transparent;background:var(--panelBg);box-shadow:var(--panelSh);padding:14px 14px 16px;display:flex;flex-direction:column;gap:12px}
+.ph{display:flex;align-items:center;gap:6px;min-height:24px;flex-wrap:wrap}.ph h2{font-size:15px}.ph .hint{font-size:12px;font-weight:700;color:var(--sub)}
+.note{font-size:12.5px;font-weight:700;color:var(--sub);line-height:1.5}
+.lbl{font-size:12.5px;font-weight:900;color:var(--sub2)}
+.g2,.g3,.g4,.g6{display:grid;gap:10px 8px}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.g6{grid-template-columns:repeat(6,minmax(0,1fr))}
+/* 選項膠囊 */
+.opt{height:44px;min-width:0;padding:0 8px;border-radius:999px;border:2.5px solid transparent;display:flex;align-items:center;justify-content:center;gap:5px;font-size:14.5px;font-weight:900;white-space:nowrap;background:var(--optOff);color:var(--optOffC);box-shadow:var(--optOffSh);transition:transform .08s ease}
+.opt.on{background:var(--optOn);color:#FFD27A;box-shadow:var(--optOnSh)}
+.opt:active{transform:translateY(2px)}.opt[disabled]{opacity:.45;pointer-events:none}
+.opt small{font-size:11px;font-weight:700;opacity:.85}
+.opt.two{height:56px;flex-direction:column;gap:1px}
+/* 圖片方塊 */
+.tile{position:relative;border-radius:18px;border:3px solid transparent;background:var(--tileOff);box-shadow:var(--optOffSh);color:var(--optOffC);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:6px;font-weight:900;transition:transform .08s ease}
+.tile.on{background:var(--tileOn);box-shadow:var(--tileOnSh);color:var(--text)}
+.tile:active{transform:translateY(2px)}
+.badge{position:absolute;top:-9px;right:-9px;width:24px;height:24px;border-radius:999px;background:linear-gradient(135deg,#2B2F6B,#5B4A8E);box-shadow:0 2px 0 #1B1D45;display:flex;align-items:center;justify-content:center}
+/* 開關 */
+.swrow{display:flex;align-items:center;gap:12px}.swrow .t{font-size:14.5px;font-weight:900}.swrow .d{font-size:12px;font-weight:700;color:var(--sub);margin-top:2px;line-height:1.45}
+.sw{width:56px;height:32px;flex-shrink:0;border-radius:999px;border:0;padding:3px;display:flex;justify-content:flex-start;background:var(--swOff);transition:background .15s}
+.sw i{width:26px;height:26px;border-radius:999px;background:#FFFFFF;box-shadow:0 2px 0 rgba(27,29,69,.25)}
+.sw.on{background:linear-gradient(135deg,#2B2F6B,#5B4A8E 60%,#8C6BB0);justify-content:flex-end}
+/* 點開列 */
+.row{width:100%;min-height:60px;border-radius:999px;border:2px solid var(--rowBd);background:var(--row);padding:7px 12px 7px 7px;display:flex;align-items:center;gap:12px;text-align:left;color:var(--text);transition:transform .08s ease}
+.row:active{transform:translateY(2px)}
+.row .ic{width:44px;height:44px;flex-shrink:0;border-radius:999px;background:var(--circle);border:2px solid var(--rowBd);color:var(--accent);display:flex;align-items:center;justify-content:center}
+.row .tx{flex:1;min-width:0}.row .tx b{display:block;font-size:16px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.row .tx small{display:block;font-size:12px;font-weight:700;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.go{flex-shrink:0;height:32px;padding:0 10px 0 12px;border-radius:999px;background:linear-gradient(135deg,#2B2F6B,#5B4A8E 60%,#8C6BB0);color:#FFD27A;font-size:13px;font-weight:900;display:flex;align-items:center;gap:2px;white-space:nowrap}
+.row.dash{border-style:dashed;border-color:var(--dash)}
+/* 輸入框 */
+.inp{height:50px;width:100%;border-radius:999px;border:2px solid var(--rowBd);background:var(--row);padding:0 18px;font-size:16px;font-weight:700;color:var(--text);outline-color:#8C6BB0}
+textarea.inp{height:auto;border-radius:20px;padding:12px 18px;resize:none;line-height:1.5}
+.inp::placeholder{color:var(--inpPh)}
+/* 立體按鈕 */
+.b3{height:54px;border-radius:999px;border:3px solid transparent;font-size:17px;font-weight:900;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 18px;transition:transform .08s ease,box-shadow .08s ease;text-decoration:none;white-space:nowrap}
+.b3:active{transform:translateY(5px)}
+.b3d{background:linear-gradient(135deg,#2B2F6B,#5B4A8E 60%,#8C6BB0) padding-box,linear-gradient(90deg,#FFD27A,#FFB3CF,#C7B4F0) border-box;box-shadow:0 6px 0 #1B1D45,0 10px 18px rgba(43,47,107,.25);color:#FFFFFF}
+.b3d:active{box-shadow:0 1px 0 #1B1D45}
+.b3l{background:var(--b3l);box-shadow:0 6px 0 var(--b3lSh),0 10px 18px rgba(150,122,161,.18);color:var(--b3lC)}
+.b3l:active{box-shadow:0 1px 0 var(--b3lSh)}
+.b3p{background:linear-gradient(135deg,#7A1F45,#A8386A 60%,#D0679A) padding-box,linear-gradient(90deg,#FFD27A,#FFC9DA,#E8B4F0) border-box;box-shadow:0 6px 0 #5A1533;color:#FFFFFF}
+.b3p:active{box-shadow:0 1px 0 #5A1533}
+.b3g{background:linear-gradient(135deg,#FFF0A8,#FFD27A 60%,#FFC46B) padding-box,linear-gradient(90deg,#FFF6D6,#FFB3A0) border-box;box-shadow:0 6px 0 #D99A1E;color:#5A3B0A}
+.b3g:active{box-shadow:0 1px 0 #D99A1E}
+.b3n{background:linear-gradient(135deg,#2E2758,#433A7A) padding-box,linear-gradient(90deg,#FFD27A,#FFB3CF,#C7B4F0) border-box;box-shadow:0 6px 0 #0B0C14;color:#FFD27A}
+.b3n:active{box-shadow:0 1px 0 #0B0C14}
+.rb{width:44px;height:44px;flex-shrink:0;border-radius:999px;border:3px solid transparent;padding:0;display:flex;align-items:center;justify-content:center;background:var(--b3l);box-shadow:0 5px 0 var(--b3lSh);color:var(--accent);transition:transform .08s ease,box-shadow .08s ease}
+.rb:active{transform:translateY(4px);box-shadow:0 1px 0 var(--b3lSh)}
+.mini{height:32px;padding:0 12px;border-radius:999px;border:2px solid var(--rowBd);background:var(--chipBg);color:var(--accent);font-size:12.5px;font-weight:900;display:inline-flex;align-items:center;gap:2px;white-space:nowrap}
+.mini:active{transform:translateY(2px)}
+.danger{height:50px;border-radius:999px;border:2px solid #F3C6D6;background:#FFF5F8;color:#A8325C;font-size:15px;font-weight:900;display:flex;align-items:center;justify-content:center;gap:8px;width:100%}
+#app[data-dark] .danger{background:#2A1724;border-color:#5A2A44;color:#FFB3CF}
+/* 分段切換 */
+.seg{display:flex;padding:4px;border-radius:999px;border:2.5px solid transparent;background:var(--segBg)}
+.seg button{flex:1;min-width:0;height:40px;border:0;border-radius:999px;font-size:15px;font-weight:900;background:transparent;color:var(--tabOff);white-space:nowrap}
+.seg button.on{background:var(--segOn);color:#FFD27A;box-shadow:var(--segOnSh)}
+.seg.sm button{height:32px;font-size:13px}
+/* 頂部 */
+.top{flex-shrink:0;padding:12px 16px 8px;display:flex;align-items:center;gap:12px;min-height:62px}
+.top h1{font-size:20px;letter-spacing:.5px}
+.unsaved{margin-left:auto;font-size:12px;font-weight:900;color:#7A1F45;background:#FFE3EC;border-radius:999px;padding:5px 11px;animation:fadeIn .25s ease-out both}
+/* 底部分頁列 */
+.fade{position:absolute;left:0;right:0;bottom:0;height:calc(118px + env(safe-area-inset-bottom));pointer-events:none;background:linear-gradient(180deg,rgba(var(--fadeC),0) 0%,rgba(var(--fadeC),.92) 38%,rgb(var(--fadeC)) 62%)}
+.nav{position:absolute;left:14px;right:14px;bottom:calc(16px + env(safe-area-inset-bottom));height:66px;border-radius:999px;border:3px solid transparent;background:var(--nav);box-shadow:var(--navSh);display:flex;align-items:center;padding:6px;gap:3px;z-index:5}
+.nav button{flex:1;min-width:0;height:50px;border:0;border-radius:999px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:11.5px;font-weight:900;background:transparent;color:var(--tabOff)}
+.nav button.on{background:var(--segOn);color:#FFD27A;box-shadow:var(--segOnSh)}
+.tabpad{padding:18px 16px calc(132px + env(safe-area-inset-bottom))}
+/* 卡片 */
+.cw{position:relative;min-width:0}
+.cbtn{display:block;width:100%;border:0;background:none;padding:0;text-align:left;color:inherit;-webkit-touch-callout:none}
+.flip{perspective:1100px}
+.fi{position:relative;transform-style:preserve-3d;transition:transform .6s ease}
+.fi.fl{transform:rotateY(180deg)}
+.face{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.back{position:absolute;inset:0;transform:rotateY(180deg);border:4px solid transparent;overflow:hidden}
+.bpg{position:absolute;inset:0;display:grid;gap:6px 14px;align-content:center;transition:opacity .3s ease,transform .3s ease;opacity:0;transform:translateX(18px);pointer-events:none}
+.bpg.on{opacity:1;transform:none}.bpg.prev{transform:translateX(-18px)}
+.bpg .l{font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bpg .v{font-weight:900;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bdots{position:absolute;left:0;right:0;display:flex;justify-content:center;gap:5px}
+.bdots span{width:6px;height:6px;border-radius:999px}
+.glow{position:absolute;inset:-8px;border-radius:30px;background:radial-gradient(closest-side,rgba(255,210,122,.8),rgba(245,155,192,.45) 60%,rgba(245,155,192,0));filter:blur(9px);animation:glowPulse 2.2s ease-in-out infinite;pointer-events:none}
+.glow.soft{background:radial-gradient(closest-side,rgba(255,179,207,.55),rgba(199,180,240,.3) 60%,rgba(199,180,240,0));animation-duration:3s}
+.drop{position:absolute;top:-10px;pointer-events:none;animation:drop linear infinite;z-index:3}
+.cbadge{position:absolute;top:-12px;font-size:12px;font-weight:900;border-radius:999px;padding:3px 11px;z-index:4;pointer-events:none}
+.cbadge.today,.cbadge.milestone{left:16px;color:#5A3B0A;background:linear-gradient(90deg,#FFF0A8,#FFD27A);box-shadow:0 3px 0 #D99A1E}
+.cbadge.tomorrow{right:44px;color:#7A1F45;background:linear-gradient(90deg,#FFE3EC,#FFC9DA);box-shadow:0 3px 0 #F59BC0;animation:bob 1.6s ease-in-out infinite}
+.ctag{position:absolute;bottom:-9px;right:18px;font-size:11px;font-weight:900;color:#FFFFFF;background:linear-gradient(90deg,#F59BC0,#E3A0D8);border-radius:999px;padding:2px 9px;box-shadow:0 2px 0 #C2466F;z-index:4;pointer-events:none}
+.ctag.hid{background:linear-gradient(90deg,#8E87A6,#A9A3C2);box-shadow:0 2px 0 #6B6385}
+.clamp2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.secT{display:flex;align-items:center;gap:6px}.secT h2{font-size:16px}
+.cgrid{display:grid;gap:20px 14px;padding-top:4px}
+/* 彈窗 */
+.ov{position:absolute;inset:0;z-index:50;display:flex;flex-direction:column;justify-content:flex-end}
+.ov.center{justify-content:center;align-items:center;padding:20px}
+.scrim{position:absolute;inset:0;border:0;padding:0;background:rgba(27,29,69,.45);animation:fadeIn .2s ease}
+.sheet{position:relative;max-height:90%;overflow-y:auto;border-radius:30px 30px 0 0;border:3px solid transparent;border-bottom:0;background:linear-gradient(var(--sheet),var(--sheet)) padding-box,linear-gradient(90deg,#C7B4F0,#B9C4F2,#A9C4F2) border-box;padding:10px 16px calc(22px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;animation:sheetUp .28s cubic-bezier(.2,.9,.3,1.1)}
+.sheet>*,.dlg>*{flex-shrink:0}
+.grab{align-self:center;width:44px;height:5px;border-radius:999px;background:#D9CCEB;flex-shrink:0}
+.sheetT{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:40px}
+.sheetT h2{font-size:18px;display:flex;align-items:center;gap:6px}
+.dlg{position:relative;width:100%;max-width:360px;border-radius:28px;border:3px solid transparent;background:linear-gradient(var(--sheet),var(--sheet)) padding-box,linear-gradient(90deg,#FFD27A,#FFB3CF,#C7B4F0) border-box;padding:22px 18px 18px;display:flex;flex-direction:column;gap:12px;animation:pop .25s cubic-bezier(.2,.9,.3,1.2)}
+.btns{display:flex;gap:12px;padding-top:4px}
+.btns .b3{flex:1}.btns .b3.wide{flex:1.5}
+/* 小提示 */
+.toast{position:absolute;top:calc(70px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:80;max-width:calc(100% - 32px);border-radius:999px;border:3px solid transparent;font-size:14px;font-weight:900;padding:9px 18px;display:flex;align-items:center;gap:7px;animation:toastIn .28s ease-out both;pointer-events:none;white-space:nowrap}
+.toast.ok{background:linear-gradient(135deg,#2B2F6B,#5B4A8E 60%,#8C6BB0) padding-box,linear-gradient(90deg,#FFD27A,#FFB3CF,#C7B4F0) border-box;color:#FFD27A;box-shadow:0 5px 0 #1B1D45,0 12px 24px rgba(43,47,107,.3)}
+.toast.warn{background:linear-gradient(#FFF6D6,#FFF6D6) padding-box,linear-gradient(90deg,#FFD27A,#FFC46B) border-box;color:#5A3B0A;box-shadow:0 5px 0 #E8B54A}
+.toast.bad{background:linear-gradient(#FFE3EC,#FFE3EC) padding-box,linear-gradient(90deg,#F59BC0,#E3A0D8) border-box;color:#7A1F45;box-shadow:0 5px 0 #E8799E}
+/* 選日期滾輪 */
+.wheelbox{position:relative;border-radius:24px;border:2.5px solid transparent;background:linear-gradient(#FFFFFF,#FFFFFF) padding-box,linear-gradient(90deg,#C7B4F0,#B9C4F2,#A9C4F2) border-box;padding:6px 8px}
+#app[data-dark] .wheelbox{background:linear-gradient(#1C1F31,#1C1F31) padding-box,linear-gradient(90deg,#3E3868,#2F3C64) border-box}
+.wsel{position:absolute;left:8px;right:8px;top:74px;height:34px;border-radius:999px;background:linear-gradient(90deg,#F5E6E8,#EDE6F7,#E6EEF9)}
+#app[data-dark] .wsel{background:linear-gradient(90deg,#2E2758,#2A2F55)}
+.wcols{position:relative;display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:4px}
+.wheel{height:170px;overflow-y:auto;scroll-snap-type:y mandatory;padding:68px 0;-webkit-mask-image:linear-gradient(transparent,#000 32%,#000 68%,transparent);mask-image:linear-gradient(transparent,#000 32%,#000 68%,transparent);scrollbar-width:none}
+.wheel::-webkit-scrollbar{display:none}
+.wheel button{display:block;width:100%;height:34px;border:0;background:none;scroll-snap-align:center;white-space:nowrap;color:var(--sub);font-weight:700;font-size:15px}
+.wheel button.on{color:var(--text);font-weight:900;font-size:17px}
+.infobox{border-radius:18px;background:var(--circle);border:2px solid var(--rowBd);padding:12px 16px;display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:700;color:var(--sub2)}
+.infobox b{font-weight:900;color:var(--text)}
+/* 慶祝、開場 */
+.celebrate{position:absolute;inset:0;z-index:70;overflow:hidden;background:radial-gradient(circle,rgba(255,255,255,.35) 1px,transparent 1.6px) 0 0/38px 38px,radial-gradient(circle,rgba(255,210,122,.3) 1.1px,transparent 1.7px) 19px 19px/38px 38px,linear-gradient(180deg,#12141F,#2B2F6B 70%,#5B4A8E);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;color:#F3EEFF;animation:fadeIn .3s ease}
+.piece{position:absolute;top:-30px;animation:fall linear forwards}
+.piece i{display:block;animation:sway ease-in-out infinite alternate}
+.splash{position:absolute;inset:0;z-index:90;background:radial-gradient(circle,rgba(255,255,255,.35) 1px,transparent 1.6px) 0 0/38px 38px,linear-gradient(180deg,#12141F,#232650);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#F3EEFF;transition:opacity .35s ease}
+.splash.out{opacity:0;pointer-events:none}
+.splash .logo{animation:popIn .55s cubic-bezier(.2,.9,.3,1.4) both}
+.dots3{display:flex;gap:8px}.dots3 span{width:9px;height:9px;border-radius:999px;animation:hop 1s ease-in-out infinite}
+/* 日曆 */
+.calg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.cell{min-width:0;border-radius:16px;border:2.5px solid transparent;padding:4px 1px 5px;display:flex;flex-direction:column;align-items:center;gap:1px;background:transparent;transition:transform .08s ease}
+.cell:active{transform:translateY(2px)}
+.cell .n{font-size:16px;font-weight:900;line-height:1.15}
+.cell .lu{font-size:9.5px;font-weight:700;line-height:1.2;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.cell.has{background:#F7F2FB}
+#app[data-dark] .cell.has{background:#23263A}
+.cell.sel{background:linear-gradient(var(--circle),var(--circle)) padding-box,linear-gradient(90deg,#F59BC0,#E3A0D8,#C9A2F0) border-box;box-shadow:0 3px 0 rgb(232,121,158)}
+.cell.tdy{background:linear-gradient(135deg,#2B2F6B,#5B4A8E 60%,#8C6BB0) padding-box,linear-gradient(90deg,#FFD27A,#FFB3CF,#C7B4F0) border-box;box-shadow:0 3px 0 #1B1D45}
+.cell.out{opacity:.38}
+.lrow{width:100%;border-radius:999px;border:2.5px solid transparent;padding:5px 16px 5px 5px;display:flex;align-items:center;gap:12px;text-align:left;color:var(--text);background:linear-gradient(var(--circle),var(--circle)) padding-box,linear-gradient(90deg,var(--rowBd),var(--rowBd)) border-box;box-shadow:0 3px 0 var(--rowBd)}
+.lrow.sel{background:linear-gradient(var(--circle),var(--circle)) padding-box,linear-gradient(90deg,#F59BC0,#E3A0D8,#C9A2F0) border-box;box-shadow:0 3px 0 rgb(232,121,158)}
+/* 紓壓 */
+.bub{aspect-ratio:1;border-radius:999px;border:0;background:radial-gradient(circle at 35% 30%,#FFFFFF,#EDE6F7 45%,#D9CCEB);box-shadow:inset 0 -3px 0 rgba(150,122,161,.35),0 3px 0 #D9CCEB;transition:transform .08s}
+.bub.pop{background:radial-gradient(circle at 50% 50%,#E6DDF3,#F3EEF8);box-shadow:inset 0 2px 3px rgba(150,122,161,.35);transform:scale(.9)}
+.key{aspect-ratio:1;border-radius:20px;border:3px solid transparent;background:linear-gradient(135deg,#2B2F6B,#5B4A8E 60%,#8C6BB0) padding-box,linear-gradient(90deg,#FFD27A,#FFB3CF,#C7B4F0) border-box;box-shadow:0 8px 0 #1B1D45;color:#FFD27A;font-size:30px;font-weight:900;transition:transform .05s,box-shadow .05s}
+.key.dn{transform:translateY(7px);box-shadow:0 1px 0 #1B1D45}
+.sky{position:relative;height:420px;border-radius:26px;overflow:hidden;border:3px solid transparent;background:radial-gradient(circle,rgba(255,255,255,.3) 1px,transparent 1.6px) 0 0/34px 34px,linear-gradient(180deg,#12141F,#2B2F6B) padding-box,linear-gradient(90deg,#FFD27A,#FFB3CF,#C7B4F0) border-box;touch-action:manipulation}
+.spark{position:absolute;pointer-events:none;animation:spark 1.1s ease-out forwards}
+@keyframes glowPulse{0%,100%{opacity:.55}50%{opacity:1}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes drop{0%{transform:translateY(0) rotate(0);opacity:0}15%{opacity:1}100%{transform:translateY(150px) rotate(140deg);opacity:0}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes sheetUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+@keyframes pop{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes popIn{0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes toastIn{0%{transform:translate(-50%,-14px);opacity:0}100%{transform:translate(-50%,0);opacity:1}}
+@keyframes fall{to{transform:translateY(calc(100dvh + 60px)) rotate(540deg)}}
+@keyframes sway{from{transform:translateX(-14px)}to{transform:translateX(14px)}}
+@keyframes hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes spark{0%{transform:translate(-50%,-50%) scale(.2) rotate(0);opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1) rotate(160deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div id="app"><div id="view"></div><div id="sheet"></div><div id="fx"></div><div id="toast"></div></div>
+<script>
+{
+/* ================= 時念 核心：色卡、農曆、日子計算、存檔 ================= */
+const DAY = 864e5;
+
+/* ---------- 色卡（格式：名稱|夜色底|夜色框|影子RGB|淺色底|淺色框|深字|中間色；深色套：名稱|雲底|框|光暈|字色） ---------- */
+const RAW = [
+  { name: '原版', dark: false, list: [
+    '夜空雲|2B2F6B,5B4A8E,8C6BB0|FFD27A,FFB3CF,C7B4F0|170,161,200|FFFFFF,F5E6E8,E6DDF3|C7B4F0,B9C4F2,A9C4F2|192A51|967AA1',
+    '莓果粉|7A1F45,A8386A,D0679A|FFD27A,FFC9DA,E8B4F0|232,121,158|FFFFFF,FFE3EC,FFD3E2|F59BC0,E3A0D8,C9A2F0|7A1F45|C2466F',
+    '蜜蜂金|5A3B0A,8A5A12,C08A2A|FFF0A8,FFD27A,FFB3A0|217,154,30|FFFFFF,FFF6D6,FFEBB0|FFC46B,FBB585,F7A6A0|5A3B0A|D99A1E',
+    '薄荷蘇打|14524A,2A7A6C,4FA593|FFE7A3,B5F0DC,A9D4F5|127,209,188|FFFFFF,E3F7F1,CDEFE5|7FD8C0,86CED8,8EC5F0|14524A|3FA88F',
+    '蜜桃霧|7A3524,A8503A,D47A5E|FFE08A,FFC2B0,F7B3CF|249,168,138|FFFFFF,FFEDE3,FFDCCB|FFB08F,FAA6A8,F59BC0|7A3524|E0785B',
+    '海鹽藍|173A63,2E5D8F,5A8BC0|FFD27A,BFE3FF,C7B4F0|140,189,230|FFFFFF,E6F2FB,D3E7F8|8CC4F0,A3B5F0,B9A6F0|173A63|4E8FCB' ] },
+  { name: '莫蘭迪', dark: false, list: [
+    '霧玫瑰|6E4F55,9A757A,C1A0A2|E9D5C3,D8B4B0,B9A9C2|193,160,162|FFFFFF,F3E9E7,E8D8D6|D8B4B0,C9AFB8,B9A9C2|5E4247|A57F84',
+    '灰豆綠|4F5B4E,738070,9CA894|E9DCC0,C9D4BE,A9BDB8|156,168,148|FFFFFF,EEF1EA,DDE4D6|B7C4AE,ABBDB4,A3B5BA|3F4A3E|7F8E7A',
+    '霧霾藍|4A5868,6E8093,97A8B8|E6DCC8,C8D3DE,B7AEC6|151,168,184|FFFFFF,EBEFF3,D9E1E8|A9B9C8,B2B3C8,BBAEC6|3A4756|7A8C9F',
+    '奶茶棕|5E4B3F,8A7262,B59E8A|F0DFC0,D9C0A8,C9AFA8|181,158,138|FFFFFF,F4EDE4,E8DCCD|D4BBA2,CDB3A8,C4AEB0|4E3E33|9A8270',
+    '藕荷紫|574B63,7E6F8C,A698B3|EAD7C7,D6BCC8,B8B4D0|166,152,179|FFFFFF,F0ECF3,E2DAE8|BBADC8,C2B0C4,CDB5BE|463C52|8C7C9B',
+    '陶土杏|6B4E42,98705F,C29C88|F1DEBF,E4BFA8,CDB0B8|194,156,136|FFFFFF,F6ECE5,EDDACE|DDB39C,D6AFA6,CBAEB4|5A4036|A57B68' ] },
+  { name: '馬卡龍', dark: false, list: [
+    '草莓|D9507F,EC7FA4,F6A9C3|FFE08A,B8E6FF,D6C2FF|246,169,195|FFFFFF,FFE6EF,FFD3E3|FF9EC0,FFB8A8,FFD38A|A8325C|EC7FA4',
+    '薰衣草|8A6FD6,A891E6,C8B8F2|FFE08A,FFB8D2,A8E6E0|200,184,242|FFFFFF,F1ECFF,E2D8FF|B9A3F5,D3A8EE,F5B0D3|5A3FA8|A891E6',
+    '開心果|3FA676,6CC496,9DDDB8|FFE08A,FFB8D2,C2B4FF|157,221,184|FFFFFF,E6F8EE,CFF1DD|86D9AE,9ADCD2,A8D3F5|1F6B47|3FA676',
+    '檸檬|D9A21E,EDBE45,F7D877|FFB8D2,C2B4FF,9FE0D0|247,216,119|FFFFFF,FFF9DC,FFF0B0|FFD45E,FFBE7A,FFB0A0|7A5600|E3AE2B',
+    '藍莓蘇打|4F8FE0,78AEEB,A6CCF5|FFE08A,FFB8D2,C2B4FF|166,204,245|FFFFFF,E8F3FF,D2E6FF|8EBFF5,A6B6F5,C2ADF2|1F4F8F|4F8FE0',
+    '蜜桃|F0855E,F6A585,FBC6AE|FFF0A0,FFB8D2,C2B4FF|251,198,174|FFFFFF,FFEEE6,FFDCCD|FFAE8A,FFA9B8,F5A8D8|A84426|F0855E' ] },
+  { name: '深色', dark: true, list: [
+    '星夜紫|1E1B3A,2E2758,433A7A|FFD27A,FFB3CF,C7B4F0|199,180,240|F3EEFF',
+    '極光綠|10302C,18463F,22615A|B8FFE4,7FE0D0,A9C8FF|127,224,208|E8FFF7',
+    '深海藍|0F1E3A,16305A,21467E|9FD8FF,B9C4FF,FFD27A|159,216,255|EAF4FF',
+    '玫瑰夜|351426,4E1E3A,6B2A52|FFC1D9,F59BC0,D6B4FF|245,155,192|FFEFF6',
+    '琥珀燈|2E200C,47310F,654616|FFE7A3,FFC46B,FFA88A|255,196,107|FFF6E0',
+    '月光銀|1E2028,2C2F3A,3E4250|F2F4FA,C9CEDC,B4B9E0|201,206,220|F2F4FA' ] }
+];
+const hx = (s) => s.split(',').map((h) => '#' + h);
+const SETS = RAW.map((S) => ({ name: S.name, dark: S.dark, list: S.list.map((row) => {
+  const p = row.split('|');
+  return S.dark ? { name: p[0], nb: hx(p[1]), nf: hx(p[2]), gl: p[3], tx: '#' + p[4] }
+    : { name: p[0], nb: hx(p[1]), nf: hx(p[2]), sh: p[3], lb: hx(p[4]), lf: hx(p[5]), dk: '#' + p[6], mid: '#' + p[7] };
+}) }));
+const THEMES = ['原版', '莫蘭迪', '馬卡龍', '深色'];
+/* 深色模式時，淺色套的每一組對應到深色套最接近的一組 */
+const DMAP = [[0, 3, 4, 1, 3, 2], [3, 1, 2, 4, 0, 4], [3, 0, 1, 4, 2, 3]];
+
+function mixOnNight(hex, a) {
+  const base = [0x12, 0x14, 0x1F];
+  const v = [1, 3, 5].map((i, j) => Math.round(parseInt(hex.substr(i, 2), 16) * a + base[j] * (1 - a)));
+  return '#' + v.map((n) => n.toString(16).padStart(2, '0')).join('');
+}
+function look(si, ci, v) {
+  const S = SETS[si] || SETS[0], c = S.list[ci] || S.list[0];
+  let o;
+  if (!S.dark) {
+    const night = v === 'night';
+    o = { g: night ? c.nb : c.lb, b: night ? c.nf : c.lf, text: night ? '#FFFFFF' : c.dk, num: night ? c.nf[0] : c.mid,
+      sub: night ? 'rgba(255,255,255,.82)' : c.dk + 'C2', pill: night ? 'rgba(255,255,255,.2)' : '#FFFFFF', pillText: night ? '#FFFFFF' : c.dk,
+      shadow: '0 6px 0 rgb(' + c.sh + ')', shadowCol: 'rgb(' + c.sh + ')', star1: '#FFD27A', star2: '#FFB3CF',
+      strip: night ? 'rgba(255,255,255,.16)' : 'linear-gradient(90deg,' + c.lf.join(',') + ')', stripText: night ? '#FFFFFF' : c.dk,
+      photoBg: night ? 'rgba(255,255,255,.16)' : 'rgba(255,255,255,.85)', dot: c.mid };
+  } else {
+    const fog = v !== 'night';
+    o = { g: fog ? c.nf.map((h, i) => mixOnNight(h, [0.2, 0.16, 0.26][i])) : c.nb, b: c.nf, text: c.tx, num: c.nf[0], sub: c.tx + 'C7',
+      pill: 'rgba(255,255,255,.12)', pillText: c.tx, shadow: '0 6px 0 rgba(' + c.gl + ',.35), 0 0 22px rgba(' + c.gl + ',.22)',
+      shadowCol: 'rgba(' + c.gl + ',.35)', star1: c.nf[0], star2: c.nf[1], strip: 'rgba(255,255,255,.08)', stripText: c.tx, photoBg: 'rgba(255,255,255,.08)', dot: c.nf[1] };
+  }
+  o.g0 = o.g[0]; o.g1 = o.g[1]; o.g2 = o.g[2]; o.b0 = o.b[0]; o.b1 = o.b[1]; o.b2 = o.b[2];
+  o.cardBg = 'linear-gradient(135deg,' + o.g[0] + ' 0%,' + o.g[1] + ' 60%,' + o.g[2] + ' 100%) padding-box, linear-gradient(90deg,' + o.b.join(',') + ') border-box';
+  return o;
+}
+/* 考慮深色模式後真正要用的顏色 */
+function lookD(si, ci, v, dark) {
+  if (dark && !SETS[si].dark) return look(3, (DMAP[si] || DMAP[0])[ci] || 0, v);
+  return look(si, ci, v);
+}
+const colorName = (col) => SETS[col.si].name + '・' + SETS[col.si].list[col.ci].name + '・' + (col.v === 'night' ? '夜色' : SETS[col.si].dark ? '霧光' : '淺色');
+
+/* ---------- 農曆（瀏覽器內建農曆，台灣時間） ---------- */
+const MN = { '正月': 1, '一月': 1, '二月': 2, '三月': 3, '四月': 4, '五月': 5, '六月': 6, '七月': 7, '八月': 8, '九月': 9, '十月': 10, '冬月': 11, '十一月': 11, '臘月': 12, '腊月': 12, '十二月': 12 };
+const MNAME = ['', '正月', '二月', '三月', '四月', '五月', '六月', '七月', '八月', '九月', '十月', '十一月', '十二月'];
+const DN = ['初一', '初二', '初三', '初四', '初五', '初六', '初七', '初八', '初九', '初十', '十一', '十二', '十三', '十四', '十五', '十六', '十七', '十八', '十九', '二十', '廿一', '廿二', '廿三', '廿四', '廿五', '廿六', '廿七', '廿八', '廿九', '三十'];
+const STEM = '甲乙丙丁戊己庚辛壬癸', BRANCH = '子丑寅卯辰巳午未申酉戌亥', ZOD = '鼠牛虎兔龍蛇馬羊猴雞狗豬';
+const WK = '日一二三四五六';
+let LF = null;
+const LC = {}, YC = {};
+function lp(t) {
+  if (LC[t]) return LC[t];
+  if (!LF) LF = new Intl.DateTimeFormat('zh-TW-u-ca-chinese', { timeZone: 'UTC', year: 'numeric', month: 'numeric', day: 'numeric' });
+  let ry = 0, mn = '', d = 0;
+  LF.formatToParts(new Date(t + DAY / 2)).forEach((p) => {
+    if (p.type === 'relatedYear') ry = parseInt(p.value, 10);
+    else if (p.type === 'year' && !ry && !isNaN(parseInt(p.value, 10))) ry = parseInt(p.value, 10);
+    else if (p.type === 'month') mn = p.value;
+    else if (p.type === 'day') { d = parseInt(p.value, 10); if (isNaN(d)) d = DN.indexOf(p.value) + 1; }
+  });
+  const leap = mn.charAt(0) === '閏' || mn.charAt(0) === '闰';
+  return (LC[t] = { y: ry, m: MN[leap ? mn.slice(1) : mn] || parseInt(mn, 10) || 0, leap: leap, d: d });
+}
+function yearMonths(y) {
+  if (YC[y]) return YC[y];
+  let start = 0;
+  for (let t = Date.UTC(y, 0, 15); t <= Date.UTC(y, 1, 25); t += DAY) { const p = lp(t); if (p.y === y && p.m === 1 && !p.leap && p.d === 1) { start = t; break; } }
+  const out = []; let cur = start;
+  for (let i = 0; i < 14 && start; i++) { const p = lp(cur); if (p.y !== y) break; const len = lp(cur + 29 * DAY).d === 1 ? 29 : 30; out.push({ m: p.m, leap: p.leap, start: cur, len: len }); cur += len * DAY; }
+  return (YC[y] = out);
+}
+function l2s(y, m, leap, d) {
+  const ms = yearMonths(y);
+  const x = ms.find((e) => e.m === m && e.leap === !!leap) || ms.find((e) => e.m === m && !e.leap);
+  return x ? x.start + (Math.min(d, x.len) - 1) * DAY : null;
+}
+const lunarText = (p) => (p.leap ? '閏' : '') + MNAME[p.m] + DN[p.d - 1];
+const lname = (p) => (p.leap ? '閏' : '') + MNAME[p.m];
+const gz = (y) => STEM[((y - 4) % 10 + 10) % 10] + BRANCH[((y - 4) % 12 + 12) % 12];
+const zodOf = (y) => ZOD[((y - 4) % 12 + 12) % 12];
+const SIGNS = [[1, 20, '水瓶座', '1/20～2/18'], [2, 19, '雙魚座', '2/19～3/20'], [3, 21, '牡羊座', '3/21～4/19'], [4, 20, '金牛座', '4/20～5/20'], [5, 21, '雙子座', '5/21～6/21'], [6, 22, '巨蟹座', '6/22～7/22'], [7, 23, '獅子座', '7/23～8/22'], [8, 23, '處女座', '8/23～9/22'], [9, 23, '天秤座', '9/23～10/23'], [10, 24, '天蠍座', '10/24～11/22'], [11, 23, '射手座', '11/23～12/21'], [12, 22, '摩羯座', '12/22～1/19']];
+function signOf(t) {
+  const D = new Date(t), m = D.getUTCMonth() + 1, d = D.getUTCDate();
+  let r = SIGNS[11];
+  SIGNS.forEach((x) => { if (m > x[0] || (m === x[0] && d >= x[1])) r = x; });
+  if (m === 1 && d < 20) r = SIGNS[11];
+  return { name: r[2], range: r[3] };
+}
+const ud = (t) => new Date(t);
+const dim = (y, m) => new Date(Date.UTC(y, m, 0)).getUTCDate();
+const nf = (n) => Number(n).toLocaleString('en-US');
+const fmt = (t) => { const d = ud(t); return d.getUTCFullYear() + '/' + (d.getUTCMonth() + 1) + '/' + d.getUTCDate(); };
+const fmtMD = (t) => { const d = ud(t); return (d.getUTCMonth() + 1) + '/' + d.getUTCDate(); };
+const wk = (t) => WK[ud(t).getUTCDay()];
+function nowTW() { return new Date(Date.now() + 8 * 3600e3); }
+function todayT() { const d = nowTW(); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()); }
+const dayKey = (t) => { const d = ud(t); return d.getUTCFullYear() + '-' + (d.getUTCMonth() + 1) + '-' + d.getUTCDate(); };
+
+function nextSolarMD(m, d, from) {
+  const fy = ud(from).getUTCFullYear();
+  for (let y = fy; y <= fy + 1; y++) { const dd = m === 2 && d === 29 && dim(y, 2) === 28 ? 28 : d; const t = Date.UTC(y, m - 1, dd); if (t >= from) return t; }
+  return null;
+}
+/* 農曆：閏月出生照同號正常月份；三十遇小月改廿九（l2s 自動處理） */
+function nextLunarMD(m, d, from) {
+  const ly = lp(from).y;
+  for (let y = ly - 1; y <= ly + 1; y++) { const t = l2s(y, m, false, d); if (t != null && t >= from) return t; }
+  return null;
+}
+function ymd(a, b) {
+  const A = ud(a), B = ud(b);
+  let y = B.getUTCFullYear() - A.getUTCFullYear(), m = B.getUTCMonth() - A.getUTCMonth(), d = B.getUTCDate() - A.getUTCDate();
+  if (d < 0) { m -= 1; d += dim(B.getUTCFullYear(), B.getUTCMonth()); }
+  if (m < 0) { y -= 1; m += 12; }
+  return { y: y, m: m, d: d };
+}
+function realAge(bt, today) {
+  const B = ud(bt), T = ud(today);
+  return T.getUTCFullYear() - B.getUTCFullYear() - ((T.getUTCMonth() < B.getUTCMonth() || (T.getUTCMonth() === B.getUTCMonth() && T.getUTCDate() < B.getUTCDate())) ? 1 : 0);
+}
+
+/* 節日（日曆用） */
+const SOLAR_F = { '1/1': '元旦', '2/28': '228', '4/4': '兒童節', '5/1': '勞動節', '8/8': '父親節', '10/10': '國慶日', '12/25': '聖誕節' };
+const LUNAR_F = { '1/1': '春節', '1/15': '元宵', '5/5': '端午', '7/7': '七夕', '7/15': '中元', '8/15': '中秋', '9/9': '重陽' };
+function festOf(t) {
+  const D = ud(t), m = D.getUTCMonth() + 1, d = D.getUTCDate();
+  if (SOLAR_F[m + '/' + d]) return SOLAR_F[m + '/' + d];
+  if (m === 5 && D.getUTCDay() === 0 && d >= 8 && d <= 14) return '母親節';
+  const p = lp(t);
+  if (!p.leap && LUNAR_F[p.m + '/' + p.d]) return LUNAR_F[p.m + '/' + p.d];
+  const q = lp(t + DAY);
+  if (q.m === 1 && q.d === 1 && !q.leap) return '除夕';
+  return '';
+}
+
+/* ---------- 圖示、類型 ---------- */
+const ICON = {
+  birthday: 'M4 21h16 M5 21v-7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v7 M5 16c2 1.5 3.5 1.5 5 0s3.5-1.5 5 0 3 1.5 4 0 M12 12V8 M12 5.5c-.8-.8-.8-1.8 0-2.5.8.7.8 1.7 0 2.5z',
+  anniv: 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z',
+  timer: 'M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16z M12 9v4l2.5 2 M10 2h4 M12 2v3',
+  count: 'M5 21V4 M5 4h12l-2.5 4 2.5 4H5',
+  memorial: 'M9 21h6 M10 21V11h4v10 M12 11V9 M12 7c-1-1-1-2.5 0-4 1 1.5 1 3 0 4z',
+  festival: 'M12 2v3 M8 5h8 M7 8c0-1.7 2.2-3 5-3s5 1.3 5 3v7c0 1.7-2.2 3-5 3s-5-1.3-5-3z M7 11.5h10 M10 18v2h4v-2 M12 20v2',
+  star: 'M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z',
+  bell: 'M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z M10 20.5a2 2 0 0 0 4 0',
+  gear: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z',
+  plus: 'M12 5v14 M5 12h14',
+  home: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z', all: 'M5 6h14 M5 12h14 M5 18h14', cal: 'M5 6h14v14H5z M5 10h14 M9 3v5 M15 3v5',
+  relax: 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z',
+  back: 'M15 5l-7 7 7 7', chev: 'M9.5 6l6 6-6 6', check: 'M5 12.5l4.5 4.5L19 7.5', close: 'M6 6l12 12 M18 6L6 18',
+  trash: 'M4 7h16 M10 11v6 M14 11v6 M6 7l1 13h10l1-13 M9 7V4h6v3', eye: 'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
+  camera: 'M4 8h3l2-3h6l2 3h3v11H4z M12 16.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z', send: 'M4 12l16-8-6 16-3-7z',
+  palette: 'M12 21a9 9 0 1 1 9-9c0 2.5-2 3.5-4 3.5h-2a2 2 0 0 0-1.5 3.3c.6.8.2 2.2-1.5 2.2z M7.5 11.5h.01 M10 7.5h.01 M14.5 7.5h.01 M17 11h.01',
+  layout: 'M4 4h7v7H4z M13 4h7v4h-7z M13 10h7v10h-7z M4 13h7v7H4z', pin: 'M9 4h6l-1 6 3 3H7l3-3z M12 13v7',
+  edit: 'M4 20h4L19 9l-4-4L4 16z M13.5 6.5l4 4', copy: 'M8 8h11v12H8z M5 16V4h11', down: 'M12 4v11 M7 10l5 5 5-5 M5 20h14', up: 'M12 20V9 M7 14l5-5 5 5 M5 4h14',
+  sync: 'M20 11a8 8 0 0 0-14.5-4.5L4 8 M4 4v4h4 M4 13a8 8 0 0 0 14.5 4.5L20 16 M20 20v-4h-4', warn: 'M12 4l9 16H3z M12 10v4 M12 17.5v.5',
+  sun: 'M12 4V2 M12 22v-2 M4.9 4.9 3.5 3.5 M20.5 20.5l-1.4-1.4 M4 12H2 M22 12h-2 M4.9 19.1l-1.4 1.4 M20.5 3.5l-1.4 1.4 M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10z',
+  moon: 'M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z', zoom: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z M20 20l-4-4 M11 8v6 M8 11h6', search: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z M20 20l-4-4'
+};
+const TYPES = [['birthday', '生日'], ['anniv', '紀念日'], ['timer', '計時器'], ['count', '倒數'], ['memorial', '忌日'], ['festival', '節日']];
+const TL = {}; TYPES.forEach((t) => { TL[t[0]] = t[1]; });
+const LAYOUTS = [['A', '圓角大卡'], ['B', '票券'], ['C', '拍立得'], ['D', '日曆撕頁'], ['E', '清單長條'], ['F', '小方卡']];
+
+/* ---------- 存檔（存在這支手機；之後接試算表） ---------- */
+const KEY = { ev: 'tn.events.v1', lay: 'tn.layout.v1', set: 'tn.settings.v1', seen: 'tn.seen.v1', bless: 'tn.bless.v1' };
+let storageOK = true;
+function load(k, dflt) {
+  try { const s = localStorage.getItem(k); return s ? JSON.parse(s) : dflt; } catch (e) { storageOK = false; return dflt; }
+}
+function store(k, v) {
+  try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { storageOK = false; return false; }
+}
+const LAY_DEF = { theme: '原版', shade: '深淺交錯', keep: true, newColor: 0, recent: 'A', next: 'E', addPos: '清單裡', bg: '星星點點' };
+const SET_DEF = { dark: 'light', size: 'm', soundOn: true, vol: 70, btn: 'bubble', flip: 'whoosh', vary: true, age: 'real', before: [0, 1, 7], miles: ['100', '520', '1314'], celebrate: 'both', calMark: '點點', weekStart: 0, calLunar: true, splash: true };
+
+const uid = () => 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+function blankEvent(type, set, today, dateT) {
+  const t = ud(dateT != null ? dateT : today);
+  return { id: uid(), type: type || 'birthday', name: '', cal: 'solar', y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, leap: false, d: t.getUTCDate(),
+    split: false, y2: 0, m2: 0, leap2: false, d2: 0, ageMode: set.age, color: null, layout: null, pinned: false, hidden: false,
+    remindBy: 'solar', before: set.before.slice(), miles: set.miles.slice(), notify: 'admin', family: '', note: '', showSign: true, photo: null };
+}
+function demoEvents(set) {
+  const mk = (o) => Object.assign(blankEvent(o.type, set, todayT()), o, { id: uid() });
+  return [
+    mk({ name: '媽媽', type: 'birthday', split: true, cal: 'solar', y: 1965, m: 11, d: 27, y2: 1965, m2: 10, d2: 27, remindBy: 'both', ageMode: 'both', color: { si: 0, ci: 1, v: 'night' }, pinned: true }),
+    mk({ name: '爸爸', type: 'birthday', cal: 'lunar', y: 1962, m: 3, d: 15, remindBy: 'lunar', demo: true }),
+    mk({ name: '外婆', type: 'birthday', cal: 'lunar', y: 1940, m: 8, d: 8, remindBy: 'lunar', demo: true }),
+    mk({ name: '小姪子', type: 'birthday', y: 2018, m: 5, d: 20, demo: true }),
+    mk({ name: '結婚紀念日', type: 'anniv', y: 1996, m: 11, d: 28, demo: true }),
+    mk({ name: '認識的那天', type: 'anniv', y: 2005, m: 9, d: 9, demo: true }),
+    mk({ name: '戒菸', type: 'timer', y: 2024, m: 3, d: 3, demo: true }),
+    mk({ name: '過年倒數', type: 'count', y: 2027, m: 2, d: 6, demo: true }),
+    mk({ name: '外公', type: 'memorial', cal: 'lunar', y: 2010, m: 1, d: 20, remindBy: 'lunar', demo: true }),
+    mk({ name: '中秋節', type: 'festival', cal: 'lunar', y: 2000, m: 8, d: 15, remindBy: 'lunar', demo: true })
+  ];
+}
+
+/* ---------- 日子計算（卡片要顯示的所有東西） ---------- */
+function birthT(f) { return f.cal === 'lunar' ? l2s(f.y, f.m, f.leap, f.d) : Date.UTC(f.y, f.m - 1, f.d); }
+function isSplit(f) { return !!f.split && f.type === 'birthday'; }
+/* 生日、忌日、節日、紀念日：下一次（照「每年照哪個日子提醒」） */
+function nextOcc(f, bt, from) {
+  const c = [];
+  if (isSplit(f)) {
+    c.push({ t: nextSolarMD(f.m, f.d, from), w: '國曆' });
+    c.push({ t: nextLunarMD(f.m2, f.d2, from), w: '農曆' });
+  } else {
+    const B = ud(bt), p = lp(bt);
+    const by = f.remindBy || 'solar';
+    if (by === 'solar' || by === 'both') c.push({ t: nextSolarMD(B.getUTCMonth() + 1, B.getUTCDate(), from), w: '國曆' });
+    if (by === 'lunar' || by === 'both') c.push({ t: nextLunarMD(p.m, p.d, from), w: '農曆' });
+  }
+  const ok = c.filter((x) => x.t != null).sort((a, b) => a.t - b.t);
+  return ok[0] || { t: null, w: '' };
+}
+/* 里程碑：k＝第幾天；回傳 ≥k 的下一個 */
+function mileNext(f, k, today, startT) {
+  const ms = f.miles || [];
+  const c = [];
+  if (ms.indexOf('100') >= 0) c.push(Math.max(100, Math.ceil(k / 100) * 100));
+  ['520', '1314'].forEach((x) => { if (ms.indexOf(x) >= 0 && +x >= k) c.push(+x); });
+  if (ms.indexOf('year') >= 0) { const S = ud(startT); const ny = nextSolarMD(S.getUTCMonth() + 1, S.getUTCDate(), today); if (ny != null && ny > startT) c.push(k + Math.round((ny - today) / DAY)); }
+  return c.length ? Math.min.apply(null, c) : null;
+}
+
+function calc(f, today) {
+  const c = { id: f.id, type: f.type, name: f.name || '名稱', nameOp: f.name ? 1 : 0.55, typeLabel: TL[f.type], icon: ICON[f.type], photo: f.photo || null, back: [], state: '' };
+  const ageText = (real, nominal) => (f.ageMode === 'real' ? real + ' 歲' : f.ageMode === 'nominal' ? '虛歲 ' + nominal : real + ' 歲・虛 ' + nominal);
+  const bt = birthT(f);
+  if (bt == null) return finish(Object.assign(c, { lead: '', num: '—', unit: '', pill: '', dateLine: '這個月沒有這一天', dateShort: '這個月沒有這一天', target: today, days: 99999 }), today);
+  const lpB = lp(bt), diff = Math.round((today - bt) / DAY);
+  const B = ud(bt);
+
+  if (f.type === 'birthday') {
+    const realT = isSplit(f) ? l2s(f.y2, f.m2, f.leap2, f.d2) : bt;
+    if (realT == null) return finish(Object.assign(c, { lead: '', num: '—', unit: '', pill: '', dateLine: '這個月沒有這一天', dateShort: '', target: today, days: 99999 }), today);
+    const rp = lp(realT);
+    const nx = nextOcc(f, bt, today);
+    const n = Math.round((nx.t - today) / DAY);
+    Object.assign(c, n === 0 ? { lead: '就是', num: '今天', unit: '' } : { lead: '還有', num: n, unit: '天' });
+    const real = realAge(realT, today), nominal = lp(today).y - rp.y + 1;
+    c.pill = ageText(real, nominal);
+    if (isSplit(f) || f.remindBy === 'both') c.typeLabel = nx.w + '生日';
+    const zs = zodOf(rp.y), sg = signOf(realT).name;
+    const ltxt = isSplit(f) ? lunarText({ m: f.m2, leap: f.leap2, d: f.d2 }) : lunarText(lpB);
+    if (isSplit(f)) c.dateLine = '國曆 ' + f.m + '/' + f.d + '・農曆' + ltxt;
+    else c.dateLine = (f.cal === 'lunar' ? '農曆' + ltxt + '・國曆 ' + fmtMD(bt) : '國曆 ' + fmtMD(bt) + '・農曆' + ltxt);
+    if (f.showSign) c.dateLine += '・' + zs + '・' + sg;
+    c.target = nx.t; c.days = n;
+    c.back = [{ l: '國曆生日', v: isSplit(f) ? f.y + '/' + f.m + '/' + f.d : fmt(bt) + '（' + wk(bt) + '）' }, { l: '農曆生日', v: ltxt }, { l: '年齡', v: '實歲 ' + real + '・虛歲 ' + nominal }, { l: '來到世界', v: '第 ' + nf(Math.round((today - realT) / DAY)) + ' 天' }, { l: '生肖', v: zs + '（' + gz(rp.y) + '年）' }, { l: '星座', v: sg }];
+    c.realT = realT;
+  } else if (f.type === 'anniv') {
+    const r = ymd(bt, today);
+    const nx = nextOcc(f, bt, today);
+    const n = Math.round((nx.t - today) / DAY);
+    if (diff >= 0) {
+      const yrs = ud(nx.t).getUTCFullYear() - B.getUTCFullYear();
+      Object.assign(c, { lead: '已經', num: diff, unit: '天', pill: n === 0 ? '滿 ' + yrs + ' 年' : r.y >= 1 ? '滿 ' + r.y + ' 年' : '第 1 年' });
+      const M = mileNext(f, Math.max(diff, 1), today, bt);
+      if (M != null) c.mile = { k: diff, n: M };
+      c.days = Math.min(n, c.mile ? c.mile.n - diff : n);
+      if (n === 0) c.state = 'today'; else if (c.mile && c.mile.n === diff) c.state = 'milestone';
+    } else { Object.assign(c, { lead: '還有', num: -diff, unit: '天', pill: '還沒開始' }); c.days = -diff; }
+    c.dateLine = fmt(bt) + ' 開始';
+    c.target = n === 0 || diff < 0 ? (diff < 0 ? bt : today) : nx.t;
+    c.back = [{ l: '開始那天', v: fmt(bt) + '（' + wk(bt) + '）' }, { l: '農曆', v: lunarText(lpB) }, { l: '一起走過', v: diff >= 0 ? r.y + ' 年 ' + r.m + ' 月 ' + r.d + ' 天' : '還沒開始' }, { l: '下次週年', v: n === 0 ? '就是今天' : '還有 ' + n + ' 天' }];
+    if (c.mile) c.back.push({ l: '下個里程碑', v: nf(c.mile.n) + ' 天（還差 ' + (c.mile.n - diff) + '）' });
+  } else if (f.type === 'timer') {
+    const k = diff + 1;
+    if (diff >= 0) {
+      const M = mileNext(f, k, today, bt);
+      Object.assign(c, { lead: '第', num: k, unit: '天' });
+      if (M != null) { c.mile = { k: k, n: M }; c.pill = k === M ? '今天滿 ' + nf(M) + ' 天' : '下個 ' + nf(M) + ' 天'; c.days = M - k; if (k === M) c.state = 'milestone'; }
+      else { c.pill = '一天一天來'; c.days = 9999; }
+    } else { Object.assign(c, { lead: '還有', num: -diff, unit: '天', pill: '還沒開始' }); c.days = -diff; }
+    c.dateLine = fmt(bt) + ' 開始';
+    c.target = c.days < 9999 ? today + Math.max(0, c.days) * DAY : today;
+    c.back = [{ l: '開始那天', v: fmt(bt) + '（' + wk(bt) + '）' }, { l: '農曆', v: lunarText(lpB) }, { l: '已經', v: diff >= 0 ? '第 ' + nf(k) + ' 天' : '還沒開始' }, { l: '下個里程碑', v: c.mile ? nf(c.mile.n) + ' 天' : '—' }];
+  } else if (f.type === 'count') {
+    if (diff === 0) Object.assign(c, { lead: '就是', num: '今天', unit: '' }); else if (diff < 0) Object.assign(c, { lead: '還有', num: -diff, unit: '天' }); else Object.assign(c, { lead: '已過', num: diff, unit: '天' });
+    c.pill = fmtMD(bt) + '（' + wk(bt) + '）';
+    c.dateLine = fmt(bt) + '（' + wk(bt) + '）・農曆' + lunarText(lpB);
+    c.target = bt; c.days = diff <= 0 ? -diff : 100000 + diff;
+    const a = Math.abs(diff);
+    c.back = [{ l: '那一天', v: fmt(bt) + '（' + wk(bt) + '）' }, { l: '農曆', v: lunarText(lpB) }, { l: diff <= 0 ? '還有' : '已過', v: nf(a) + ' 天' }, { l: '大約', v: Math.floor(a / 7) + ' 週又 ' + (a % 7) + ' 天' }];
+  } else {
+    const nx = nextOcc(f, bt, today);
+    const n = Math.round((nx.t - today) / DAY);
+    Object.assign(c, n === 0 ? { lead: '就是', num: '今天', unit: '' } : { lead: '還有', num: n, unit: '天' });
+    c.target = nx.t; c.days = n;
+    const useL = nx.w === '農曆';
+    if (f.type === 'memorial') {
+      const yrs = useL ? lp(nx.t).y - lpB.y : ud(nx.t).getUTCFullYear() - B.getUTCFullYear();
+      c.pill = yrs + ' 週年';
+      c.dateLine = (f.cal === 'lunar' ? '農曆' + lunarText(lpB) + '・' : '') + fmt(bt);
+      c.back = [{ l: '國曆', v: fmt(bt) }, { l: '農曆', v: lunarText(lpB) }, { l: '下一次', v: fmt(nx.t) + '（' + wk(nx.t) + '）' }, { l: '還有', v: n + ' 天' }];
+    } else {
+      c.pill = '每年' + (useL ? '農曆' + lunarText(lpB) : '國曆 ' + fmtMD(bt));
+      c.dateLine = useL ? '農曆' + lunarText(lpB) : '國曆 ' + fmtMD(bt);
+      c.back = [{ l: '日期', v: useL ? '農曆' + lunarText(lpB) : '國曆 ' + fmtMD(bt) }, { l: '下一次', v: fmt(nx.t) + '（' + wk(nx.t) + '）' }, { l: '還有', v: n + ' 天' }, { l: '重複', v: '每年' }];
+    }
+  }
+  if (!c.state && c.days === 0 && f.type !== 'count') c.state = f.type === 'timer' ? 'milestone' : 'today';
+  if (!c.state && f.type === 'count' && c.days === 0) c.state = 'today';
+  if (!c.state && c.days === 1) c.state = 'tomorrow';
+  return finish(c, today);
+}
+function finish(c, today) {
+  c.numText = typeof c.num === 'number' ? nf(c.num) : c.num;
+  const tg = c.target != null ? c.target : today, T = ud(tg);
+  c.dateShort = c.dateShort != null && c.dateShort !== '' ? c.dateShort : fmtMD(tg) + '（' + wk(tg) + '）';
+  if (c.type !== 'count') c.dateShort = fmtMD(tg) + '（' + wk(tg) + '）';
+  else c.dateShort = fmt(tg);
+  c.ym = T.getUTCFullYear() + ' 年 ' + (T.getUTCMonth() + 1) + ' 月'; c.wkFull = '星期' + WK[T.getUTCDay()];
+  c.bigDay = String(T.getUTCDate()); c.dLunar = '農曆' + lunarText(lp(tg));
+  c.countPill = c.lead === '就是' ? '就是今天' : c.days === 1 && c.lead === '還有' ? '明天' : (c.lead + ' ' + c.numText + ' ' + c.unit).trim();
+  return c;
+}
+
+/* 某個國曆月份裡，每個日子落在哪幾天（日曆用） */
+function occMonth(events, y, m) {
+  const a = Date.UTC(y, m - 1, 1), b = Date.UTC(y, m - 1, dim(y, m)), out = [];
+  const inR = (t) => t != null && t >= a && t <= b;
+  const push = (e, t, line, ms) => out.push({ e: e, t: t, line: line, icon: ms ? ICON.star : ICON[e.type] });
+  events.forEach((e) => {
+    const bt = birthT(e); if (bt == null) return;
+    const B = ud(bt), lpB = lp(bt);
+    if (e.type === 'birthday' || e.type === 'memorial' || e.type === 'festival') {
+      let sol = null, lun = null;
+      if (isSplit(e)) { sol = [e.y, e.m, e.d]; lun = [e.y2, e.m2, e.d2]; }
+      else {
+        const by = e.remindBy || 'solar';
+        if (by === 'solar' || by === 'both') sol = [B.getUTCFullYear(), B.getUTCMonth() + 1, B.getUTCDate()];
+        if (by === 'lunar' || by === 'both') lun = [lpB.y, lpB.m, lpB.d];
+      }
+      if (sol && y >= sol[0] && sol[1] === m) {
+        const dd = m === 2 && sol[2] === 29 && dim(y, 2) === 28 ? 28 : sol[2], n = y - sol[0];
+        const line = e.type === 'birthday' ? ((isSplit(e) || lun) ? '國曆生日' : '生日') + (n ? '・滿 ' + n + ' 歲' : '・出生那天') : e.type === 'memorial' ? '忌日・' + n + ' 週年' : '節日';
+        push(e, Date.UTC(y, m - 1, dd), line);
+      }
+      if (lun) {
+        [y - 1, y].forEach((ly) => {
+          if (ly < lun[0]) return;
+          const t = l2s(ly, lun[1], false, lun[2]); if (!inR(t)) return;
+          const n = ly - lun[0], ld = '農曆' + MNAME[lun[1]] + DN[lun[2] - 1];
+          const line = e.type === 'birthday' ? '農曆生日' + (n ? '・滿 ' + n + ' 歲' : '') : e.type === 'memorial' ? '忌日・' + n + ' 週年・' + ld : '節日・' + ld;
+          push(e, t, line);
+        });
+      }
+      return;
+    }
+    if (e.type === 'count') { if (inR(bt)) push(e, bt, '倒數・就是這天'); return; }
+    const isT = e.type === 'timer', ms = e.miles || [];
+    for (let t = a; t <= b; t += DAY) {
+      if (t <= bt) continue;
+      const k = Math.round((t - bt) / DAY) + (isT ? 1 : 0), D = ud(t);
+      const yearly = D.getUTCMonth() === B.getUTCMonth() && D.getUTCDate() === B.getUTCDate();
+      if (yearly) { const n = D.getUTCFullYear() - B.getUTCFullYear(); push(e, t, isT ? '計時器・滿 ' + n + ' 年' : '紀念日・滿 ' + n + ' 週年'); }
+      else if ((ms.indexOf('100') >= 0 && k % 100 === 0) || (ms.indexOf('520') >= 0 && k === 520) || (ms.indexOf('1314') >= 0 && k === 1314)) push(e, t, (isT ? '計時器・第 ' : '紀念日・滿 ') + nf(k) + ' 天・里程碑', true);
+    }
+  });
+  out.sort((p, q) => p.t - q.t);
+  return out;
+}
+
+/* 某個日子從 from 開始的每一次（國曆、農曆兩個都提醒時兩個都算） */
+function occAll(f, from) {
+  const bt = birthT(f); if (bt == null) return [];
+  const out = [];
+  if (f.type === 'count') { if (bt >= from) out.push(bt); return out; }
+  if (f.type === 'timer' || f.type === 'anniv') {
+    const c = calc(f, from);
+    if (c.mile && c.mile.n >= c.mile.k) out.push(from + (c.mile.n - c.mile.k) * DAY);
+    if (f.type === 'timer') return out;
+  }
+  if (isSplit(f)) { out.push(nextSolarMD(f.m, f.d, from)); out.push(nextLunarMD(f.m2, f.d2, from)); }
+  else {
+    const B = ud(bt), p = lp(bt), by = f.type === 'anniv' && !f.remindBy ? 'solar' : (f.remindBy || 'solar');
+    if (by === 'solar' || by === 'both') out.push(nextSolarMD(B.getUTCMonth() + 1, B.getUTCDate(), from));
+    if (by === 'lunar' || by === 'both') out.push(nextLunarMD(p.m, p.d, from));
+  }
+  return out.filter((t, i, a) => t != null && t > bt - DAY && a.indexOf(t) === i);
+}
+/* 接下來 N 天的提醒（鈴鐺用；LINE 實際提醒由試算表那邊發） */
+function upcomingReminders(events, today, span) {
+  const out = [];
+  events.forEach((e) => {
+    if (e.hidden) return;
+    const c = calc(e, today);
+    occAll(e, today).forEach((when) => {
+      (e.before || []).forEach((b) => {
+        const r = when - b * DAY;
+        if (r >= today && r <= today + span * DAY) out.push({ e: e, c: c, t: r, b: b, ev: when });
+      });
+    });
+  });
+  out.sort((p, q) => p.t - q.t || p.b - q.b);
+  return out;
+}
+
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+/* ================= 小零件：圖示、音效、卡片元件 ================= */
+const SP = 'M12 0C13 7 17 11 24 12C17 13 13 17 12 24C11 17 7 13 0 12C7 11 11 7 12 0Z';
+const star = (s, fill, extra) => '<svg class="star" width="' + s + '" height="' + s + '" viewBox="0 0 24 24" aria-hidden="true"' + (extra || '') + '><path d="' + SP + '" fill="' + fill + '"/></svg>';
+const ico = (d, s, sw, col) => '<svg width="' + (s || 20) + '" height="' + (s || 20) + '" viewBox="0 0 24 24" fill="none" stroke="' + (col || 'currentColor') + '" stroke-width="' + (sw || 2.2) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>';
+const stars2 = (k, w, h, pos) => '<svg width="' + w + '" height="' + h + '" viewBox="0 0 40 34" aria-hidden="true" style="position:absolute;' + pos + ';z-index:2"><path d="' + SP + '" transform="translate(15 0)" fill="' + k.star1 + '"/><path d="' + SP + '" transform="translate(3 19) scale(.55)" fill="' + k.star2 + '"/></svg>';
+const badgeStar = (s) => '<span class="badge" aria-hidden="true">' + star(s || 14, '#FFD27A') + '</span>';
+const ph = (title, hint, color) => '<div class="ph">' + star(14, color || '#F59BC0') + '<h2>' + title + '</h2>' + (hint ? '<span class="hint">' + hint + '</span>' : '') + '</div>';
+const sw = (on, act, label, v) => '<button class="sw' + (on ? ' on' : '') + '" role="switch" aria-checked="' + !!on + '" aria-label="' + label + '" data-a="' + act + '"' + (v != null ? ' data-v="' + v + '"' : '') + '><i></i></button>';
+const swRow = (t, d, on, act, v) => '<div class="swrow"><div style="flex:1;min-width:0"><div class="t">' + t + '</div>' + (d ? '<div class="d">' + d + '</div>' : '') + '</div>' + sw(on, act, t, v) + '</div>';
+const rowBtn = (icon, title, small, go, act, v, extra) => '<button class="row' + (extra || '') + '" data-a="' + act + '"' + (v != null ? ' data-v="' + esc(v) + '"' : '') + '><span class="ic">' + ico(icon, 21) + '</span><span class="tx"><b>' + title + '</b>' + (small ? '<small>' + small + '</small>' : '') + '</span>' + (go ? '<span class="go">' + go + ico(ICON.chev, 14, 3) + '</span>' : '') + '</button>';
+/* 選項膠囊：opts=[[值,文字]]，isOn(v) */
+const opts = (list, isOn, act, multi, cls) => list.map((o) => '<button class="opt' + (isOn(o[0]) ? ' on' : '') + (cls ? ' ' + cls : '') + '" aria-pressed="' + isOn(o[0]) + '" data-a="' + act + '" data-v="' + esc(o[0]) + '"' + (o[3] ? ' disabled' : '') + '>' + (multi && isOn(o[0]) ? ico(ICON.check, 15, 3.2) : '') + (o[2] ? ico(o[2], 17) : '') + o[1] + '</button>').join('');
+const seg = (list, cur, act, sm) => '<div class="seg' + (sm ? ' sm' : '') + '" role="tablist">' + list.map((o) => '<button role="tab" aria-selected="' + (o[0] === cur) + '" class="' + (o[0] === cur ? 'on' : '') + '" data-a="' + act + '" data-v="' + o[0] + '">' + o[1] + '</button>').join('') + '</div>';
+
+/* ---------- 音效（Web Audio 即時合成，不用音效檔） ---------- */
+const Snd = {
+  ac: null, m: null, set: null,
+  ctx() {
+    const s = this.set; if (!s || !s.soundOn) return null;
+    try {
+      if (!this.ac) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; this.ac = new C(); this.m = this.ac.createGain(); this.m.connect(this.ac.destination); }
+      if (this.ac.state === 'suspended') this.ac.resume();
+      this.m.gain.value = s.vol / 100;
+      return this.ac;
+    } catch (e) { return null; }
+  },
+  vr() { return this.set && this.set.vary ? 1 + (Math.random() * 2 - 1) * 0.06 : 1; },
+  tone(type, f1, f2, st, dur, vol) {
+    const a = this.ac, o = a.createOscillator(), g = a.createGain();
+    o.type = type; o.frequency.setValueAtTime(f1, st); if (f2) o.frequency.exponentialRampToValueAtTime(f2, st + dur);
+    g.gain.setValueAtTime(0.0001, st); g.gain.exponentialRampToValueAtTime(vol, st + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, st + dur);
+    o.connect(g); g.connect(this.m); o.start(st); o.stop(st + dur + 0.02);
+  },
+  noise(st, dur, vol, ftype, f1, f2, q) {
+    const a = this.ac, len = Math.max(1, Math.floor(a.sampleRate * dur)), buf = a.createBuffer(1, len, a.sampleRate), ch = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1;
+    const n = a.createBufferSource(); n.buffer = buf;
+    const fl = a.createBiquadFilter(); fl.type = ftype; fl.frequency.setValueAtTime(f1, st); if (f2) fl.frequency.exponentialRampToValueAtTime(f2, st + dur); if (q) fl.Q.value = q;
+    const g = a.createGain(); g.gain.setValueAtTime(0.0001, st); g.gain.exponentialRampToValueAtTime(vol, st + Math.min(0.01, dur / 3)); g.gain.exponentialRampToValueAtTime(0.0001, st + dur);
+    n.connect(fl); fl.connect(g); g.connect(this.m); n.start(st); n.stop(st + dur + 0.02);
+  },
+  play(name) {
+    if (!name || name === 'off' || !this.ctx()) return;
+    try {
+      const t = this.ac.currentTime, v = this.vr();
+      if (name === 'bubble') this.tone('sine', 620 * v, 240 * v, t, 0.11, 0.35);
+      if (name === 'bell') { this.tone('triangle', 1318 * v, 0, t, 0.35, 0.18); this.tone('triangle', 1760 * v, 0, t, 0.3, 0.12); }
+      if (name === 'cream') { this.noise(t, 0.06, 0.55, 'lowpass', 500 * v); this.tone('sine', 170 * v, 110 * v, t, 0.08, 0.42); this.noise(t, 0.008, 0.07, 'highpass', 3000); }
+      if (name === 'whoosh') { this.noise(t, 0.28, 0.3, 'bandpass', 500, 2600, 1.2); this.tone('sine', 900, 0, t + 0.27, 0.06, 0.15); }
+      if (name === 'page') { this.noise(t, 0.09, 0.25, 'bandpass', 1800 * v, 0, 0.8); this.noise(t + 0.12, 0.12, 0.2, 'bandpass', 1200 * v, 0, 0.8); }
+      if (name === 'magic') [1568, 1976, 2349, 3136].forEach((f, i) => this.tone('sine', f * v, 0, t + i * 0.07, 0.3, 0.12));
+      if (name === 'melody') [784, 988, 1319].forEach((f, i) => this.tone('triangle', f, 0, t + i * 0.11, 0.22, 0.22));
+      if (name === 'pop') { this.noise(t, 0.05, 0.5, 'bandpass', 1800 * v, 0, 1.4); this.tone('sine', 700 * v, 220 * v, t, 0.07, 0.3); }
+      if (name === 'fanfare') [[523, 0], [659, 0.12], [784, 0.24], [1047, 0.4], [1568, 0.62], [1976, 0.69], [2349, 0.76], [3136, 0.83]].forEach((n, i) => this.tone(i < 4 ? 'triangle' : 'sine', n[0], 0, t + n[1], i < 4 ? 0.35 : 0.3, i < 4 ? 0.22 : 0.1));
+    } catch (e) { /* 沒聲音也沒關係 */ }
+  },
+  note(f) { if (!this.ctx()) return; try { this.tone('sine', f, 0, this.ac.currentTime, 0.5, 0.2); this.tone('triangle', f * 2, 0, this.ac.currentTime, 0.25, 0.05); } catch (e) { } }
+};
+
+/* ---------- 卡片元件 A～F ---------- */
+const BACK_PER = { A: [4, 2, '12px 22px 16px'], B: [4, 2, '14px 30px 18px'], C: [4, 1, '12px 14px 18px'], D: [4, 1, '14px 16px 20px'], E: [2, 2, '4px 36px 10px'], F: [3, 1, '10px 12px 18px'] };
+function digitsOf(numText) { return String(numText).split('').reduce((a, ch) => a + (ch === ',' ? 0.35 : 1), 0) || 1; }
+function cardFront(c, k, lay, big) {
+  const isText = /[^\d,]/.test(String(c.numText));
+  const w = digitsOf(c.numText);
+  const pill = (txt, fs) => '<span style="font-size:' + (fs || 12) + 'px;font-weight:900;background:' + k.pill + ';color:' + k.pillText + ';border-radius:999px;padding:3px 9px;white-space:nowrap">' + esc(txt) + '</span>';
+  const iconC = (s, is) => '<span style="width:' + s + 'px;height:' + s + 'px;border-radius:999px;background:' + k.pill + ';display:flex;align-items:center;justify-content:center;flex-shrink:0">' + ico(c.icon, is, 2.3, k.num) + '</span>';
+  const name = esc(c.name), op = 'opacity:' + c.nameOp + ';';
+  if (lay === 'B') {
+    const gid = 'g' + Math.random().toString(36).slice(2, 8);
+    const P = 'M20,0 H280 A20,20 0 0 1 300,20 V62 A18,18 0 0 0 300,98 V140 A20,20 0 0 1 280,160 H20 A20,20 0 0 1 0,140 V98 A18,18 0 0 0 0,62 V20 A20,20 0 0 1 20,0 Z';
+    const fs = isText ? 'min(' + (big ? 34 : 30) + 'px,13cqw)' : 'min(' + (big ? 40 : 34) + 'px,' + (28 / w).toFixed(2) + 'cqw)';
+    return '<div style="position:relative;container-type:inline-size;color:' + k.text + '">' +
+      '<svg viewBox="-6 -4 312 176" width="100%" aria-hidden="true" style="display:block;overflow:visible"><defs><linearGradient id="' + gid + 'a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + k.g0 + '"/><stop offset=".6" stop-color="' + k.g1 + '"/><stop offset="1" stop-color="' + k.g2 + '"/></linearGradient><linearGradient id="' + gid + 'b" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="' + k.b0 + '"/><stop offset=".5" stop-color="' + k.b1 + '"/><stop offset="1" stop-color="' + k.b2 + '"/></linearGradient></defs>' +
+      '<path d="' + P + '" transform="translate(0 6)" fill="' + k.shadowCol + '"/><path d="' + P + '" fill="url(#' + gid + 'b)" stroke="url(#' + gid + 'b)" stroke-width="8" stroke-linejoin="round"/><path d="' + P + '" fill="url(#' + gid + 'a)"/>' +
+      '<line x1="210" y1="14" x2="210" y2="146" stroke="' + k.sub + '" stroke-width="2.5" stroke-dasharray="6 7" stroke-linecap="round"/>' +
+      '<path d="' + SP + '" transform="translate(284 -14) scale(1.3)" fill="' + k.star1 + '"/><path d="' + SP + '" transform="translate(270 14) scale(.6)" fill="' + k.star2 + '"/></svg>' +
+      '<div style="position:absolute;left:11%;right:36%;top:13%;bottom:15%;display:flex;flex-direction:column;justify-content:space-between;min-width:0">' +
+      '<div style="display:flex;align-items:center;gap:6px">' + ico(c.icon, 16, 2.4, k.num) + pill(c.typeLabel, 11.5) + '</div>' +
+      '<div class="ell" style="font-size:' + (big ? 20 : 19) + 'px;font-weight:900;' + op + '">' + name + '</div>' +
+      '<div class="clamp2" style="font-size:11.5px;font-weight:700;color:' + k.sub + ';line-height:1.4">' + esc(c.dateLine) + '</div>' +
+      '<span style="align-self:flex-start;max-width:100%" class="ell">' + pill(c.pill, 11.5) + '</span></div>' +
+      '<div style="position:absolute;left:69%;right:8%;top:13%;bottom:15%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center">' +
+      (c.lead === '第' ? '<span style="font-size:11px;font-weight:900;color:' + k.sub + '">第</span>' : '<span style="font-size:11px;font-weight:900;color:' + k.sub + '">' + c.lead + '</span>') +
+      '<span style="font-size:' + fs + ';font-weight:900;line-height:1;color:' + k.num + '">' + c.numText + '</span><span style="font-size:11.5px;font-weight:900">' + c.unit + '</span></div></div>';
+  }
+  const box = (r, pad, extra) => 'position:relative;border-radius:' + r + ';border:4px solid transparent;background:' + k.cardBg + ';box-shadow:' + k.shadow + ';padding:' + pad + ';color:' + k.text + ';' + (extra || '');
+  if (lay === 'C') {
+    const sfs = isText ? '22px' : w <= 3 ? (big ? '30px' : '28px') : '24px';
+    const photo = c.photo ? '<img src="' + c.photo + '" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:8px;display:block">' : ico(ICON.camera, 24, 2) + (big ? '<span style="font-size:12px;font-weight:700">照片放這裡</span>' : '');
+    return '<div style="' + box('14px', '8px 8px 12px') + '">' + stars2(k, 38, 32, 'top:-15px;right:-11px') +
+      '<div style="aspect-ratio:4/2.4;border-radius:8px;background:' + k.photoBg + ';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:' + k.sub + ';overflow:hidden">' + photo + '</div>' +
+      '<div class="ell" style="font-size:16px;font-weight:900;margin-top:8px;' + op + '">' + name + '</div>' +
+      '<div class="clamp2" style="font-size:11.5px;font-weight:700;color:' + k.sub + ';margin-top:2px">' + esc(c.dateShort) + '・' + esc(c.pill) + '</div>' +
+      '<div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:0 4px;margin-top:4px"><span style="font-size:11.5px;font-weight:900;color:' + k.sub + '">' + c.lead + '</span><span style="font-size:' + sfs + ';font-weight:900;line-height:1;color:' + k.num + '">' + c.numText + '</span><span style="font-size:11.5px;font-weight:900">' + c.unit + '</span></div></div>';
+  }
+  if (lay === 'D') {
+    return '<div style="' + box('20px', '0 0 14px', 'text-align:center') + '">' + stars2(k, 42, 36, 'top:-16px;right:-12px') +
+      '<div style="background:' + k.strip + ';color:' + k.stripText + ';border-radius:16px 16px 0 0;padding:8px 14px;display:flex;justify-content:space-between;font-size:12.5px;font-weight:900"><span>' + c.ym + '</span><span>' + c.wkFull + '</span></div>' +
+      '<div style="font-size:' + (big ? 60 : 56) + 'px;font-weight:900;line-height:1.08;color:' + k.num + ';margin-top:4px">' + c.bigDay + '</div>' +
+      '<div style="font-size:12.5px;font-weight:700;color:' + k.sub + '">' + c.dLunar + '</div>' +
+      '<div class="ell" style="font-size:17px;font-weight:900;margin:6px 12px 8px;' + op + '">' + name + '</div>' +
+      '<div style="display:flex;justify-content:center;gap:6px;flex-wrap:wrap;padding:0 10px">' + pill(c.pill, 11.5) + pill(c.countPill, 11.5) + '</div></div>';
+  }
+  if (lay === 'E') {
+    const efs = isText ? '22px' : w <= 3 ? (big ? '30px' : '28px') : '24px';
+    return '<div style="' + box('999px', big ? '10px 24px 10px 10px' : '8px 20px 8px 8px', 'display:flex;align-items:center;gap:12px') + '">' + stars2(k, 34, 29, 'top:-14px;right:14px') +
+      iconC(big ? 46 : 42, big ? 24 : 22) +
+      '<div style="flex:1;min-width:0"><div class="ell" style="font-size:' + (big ? 17 : 16) + 'px;font-weight:900;' + op + '">' + name + '</div><div class="ell" style="font-size:11.5px;font-weight:700;color:' + k.sub + '">' + esc(c.dateShort) + (c.pill ? '・' + esc(c.pill) : '') + '</div></div>' +
+      '<div style="text-align:right;flex-shrink:0"><div style="font-size:10.5px;font-weight:900;color:' + k.sub + '">' + c.lead + '</div><div style="line-height:1;white-space:nowrap"><span style="font-size:' + efs + ';font-weight:900;color:' + k.num + '">' + c.numText + '</span><span style="font-size:11.5px;font-weight:900;margin-left:2px">' + c.unit + '</span></div></div></div>';
+  }
+  if (lay === 'F') {
+    const sfs = isText ? '24px' : w <= 3 ? '32px' : w <= 4.4 ? '26px' : '22px';
+    return '<div style="' + box('22px', '12px 10px', 'min-height:158px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-align:center') + '">' + stars2(k, 38, 32, 'top:-15px;right:-11px') +
+      iconC(30, 17) + '<div class="ell" style="font-size:14px;font-weight:900;max-width:100%;' + op + '">' + name + '</div>' +
+      '<div style="font-size:' + sfs + ';font-weight:900;line-height:1;color:' + k.num + '">' + c.numText + '</div>' +
+      '<div style="font-size:11px;font-weight:900;color:' + k.sub + '">' + c.lead + c.unit + '</div>' +
+      '<span class="ell" style="max-width:100%;font-size:11px;font-weight:900;background:' + k.pill + ';color:' + k.pillText + ';border-radius:999px;padding:3px 9px;margin-top:2px">' + esc(c.pill) + '</span></div>';
+  }
+  /* A 圓角大卡 */
+  const afs = isText ? '40px' : w <= 3 ? '50px' : w <= 4.4 ? '44px' : '38px';
+  return '<div style="' + box('24px', '16px 18px', 'display:flex;flex-direction:column;gap:10px') + '">' + stars2(k, 42, 36, 'top:-16px;right:-12px') +
+    '<div style="display:flex;align-items:center;gap:10px">' + iconC(36, 20) + '<span class="ell" style="font-size:20px;font-weight:900;' + op + '">' + name + '</span><span style="margin-left:auto;flex-shrink:0">' + pill(c.typeLabel) + '</span></div>' +
+    '<div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 6px"><span style="font-size:14px;font-weight:900;color:' + k.sub + '">' + c.lead + '</span><span style="font-size:' + afs + ';font-weight:900;line-height:1;color:' + k.num + '">' + c.numText + '</span><span style="font-size:15px;font-weight:900">' + c.unit + '</span><span style="margin-left:auto;align-self:center">' + pill(c.pill, 12.5) + '</span></div>' +
+    '<div class="clamp2" style="font-size:13px;font-weight:700;color:' + k.sub + '">' + esc(c.dateLine) + '</div></div>';
+}
+function cardBack(c, k, lay, side) {
+  const P = BACK_PER[lay] || BACK_PER.A;
+  const pages = [];
+  for (let i = 0; i < c.back.length; i += P[0]) pages.push(c.back.slice(i, i + P[0]));
+  if (!pages.length) pages.push([]);
+  const r = lay === 'E' ? '999px' : lay === 'C' ? '14px' : lay === 'D' ? '20px' : '22px';
+  const fs = lay === 'F' || lay === 'E' ? '12.5px' : '14px';
+  const cur = Math.max(0, side - 1);
+  let h = '<div class="face back" style="border-radius:' + r + ';background:' + k.cardBg + ';box-shadow:' + k.shadow + ';color:' + k.text + '">';
+  pages.forEach((pg, i) => {
+    h += '<div class="bpg' + (i === cur ? ' on' : i < cur ? ' prev' : '') + '" style="padding:' + P[2] + ';grid-template-columns:' + (P[1] === 1 ? 'minmax(0,1fr)' : 'repeat(2,minmax(0,1fr))') + '">' +
+      pg.map((b) => '<div style="min-width:0"><div class="l" style="color:' + k.sub + '">' + esc(b.l) + '</div><div class="v" style="font-size:' + fs + '">' + esc(b.v) + '</div></div>').join('') + '</div>';
+  });
+  if (pages.length > 1) h += '<div class="bdots" style="bottom:' + (lay === 'E' ? '5px' : '7px') + '">' + pages.map((x, i) => '<span data-dot style="background:' + k.num + ';opacity:' + (i === cur ? 1 : 0.45) + '"></span>').join('') + '</div>';
+  return { html: h + '</div>', n: pages.length };
+}
+/* 整張卡（含翻牌、狀態、標籤） */
+function cardHTML(c, k, lay, o) {
+  o = o || {};
+  const side = o.side || 0;
+  const bk = cardBack(c, k, lay, side);
+  let h = '<div class="cw" style="' + (o.style || '') + '">';
+  if (c.state === 'today') {
+    h += '<div class="glow" aria-hidden="true"></div>';
+    for (let i = 0; i < 5; i++) h += '<span class="drop" aria-hidden="true" style="left:' + (8 + i * 21) + '%;animation-duration:' + (2.2 + (i % 3) * 0.5) + 's;animation-delay:' + (i * 0.45) + 's">' + star(8 + (i % 3) * 3, i % 2 ? '#FFD27A' : '#FFF0A8') + '</span>';
+  } else if (c.state === 'milestone') h += '<div class="glow" aria-hidden="true"></div>';
+  else if (c.state === 'tomorrow') h += '<div class="glow soft" aria-hidden="true"></div>';
+  h += '<button class="cbtn" ' + (o.attrs || '') + ' aria-label="' + esc(c.name + '，' + c.lead + c.numText + c.unit) + '" data-pages="' + bk.n + '" data-side="' + side + '">' +
+    '<div class="flip"><div class="fi' + (side > 0 ? ' fl' : '') + '"><div class="face">' + cardFront(c, k, lay, o.big) + '</div>' + bk.html + '</div></div></button>';
+  if (c.state) h += '<span class="cbadge ' + c.state + '">' + ({ today: '今天', tomorrow: '明天', milestone: '里程碑' }[c.state]) + '</span>';
+  if (o.custom) h += '<span class="ctag">自訂</span>';
+  else if (o.hidden) h += '<span class="ctag hid">隱藏中</span>';
+  return h + '</div>';
+}
+/* 翻牌（直接改畫面，不重畫，動畫才會順） */
+function flipCard(btn, set) {
+  const n = +btn.dataset.pages || 1, side = +btn.dataset.side || 0;
+  const fi = btn.querySelector('.fi');
+  let next;
+  if (side === 0) next = 1; else if (side < n) next = side + 1; else next = 0;
+  btn.dataset.side = next;
+  if (next === 0 || side === 0) { fi.classList.toggle('fl', next > 0); Snd.play(set.flip); } else Snd.play(set.btn);
+  const pgs = btn.querySelectorAll('.bpg'), cur = Math.max(0, next - 1);
+  pgs.forEach((p, i) => { p.classList.toggle('on', i === cur); p.classList.toggle('prev', i < cur); });
+  const dots = btn.querySelectorAll('[data-dot]');
+  dots.forEach((d, i) => { d.style.opacity = i === cur ? 1 : 0.45; });
+  return next;
+}
+/* ================= 畫面：首頁、全部、日曆、紓壓 ================= */
+const PAGE_DOTS = 'radial-gradient(circle, rgba(199,180,240,.45) 1.4px, transparent 2px) 0 0 / 44px 44px, radial-gradient(circle, rgba(255,179,207,.4) 1.1px, transparent 1.7px) 22px 22px / 44px 44px, ';
+function pageBg(L, dark) {
+  if (dark) return 'radial-gradient(circle, rgba(255,255,255,.35) 1px, transparent 1.6px) 0 0 / 38px 38px, radial-gradient(circle, rgba(255,210,122,.3) 1.1px, transparent 1.7px) 19px 19px / 38px 38px, linear-gradient(180deg,#12141F,#181B2E)';
+  return L.bg === '素色' ? '#FBF7FB' : L.bg === '淡漸層' ? 'linear-gradient(160deg,#F5E6E8,#EDE6F7 50%,#E6EEF9)' : PAGE_DOTS + '#FBF7FB';
+}
+function fadeOf(L, dark) { return dark ? '24,27,46' : L.bg === '淡漸層' ? '232,236,248' : '251,247,251'; }
+function shadeAt(L, i) { return L.shade === '全部夜色' ? 'night' : L.shade === '全部淺色' ? 'light' : (i % 2 === 0 ? 'night' : 'light'); }
+function lookOf(e, i, L, dark) {
+  if (e.color && L.keep) return { k: lookD(e.color.si, e.color.ci, e.color.v, dark), custom: true };
+  return { k: lookD(Math.max(0, THEMES.indexOf(L.theme)), i % 6, shadeAt(L, i), dark), custom: false };
+}
+/* 首頁排序：釘選在前，再照日子遠近 */
+function homeOrder(today) {
+  return A.events.filter((e) => !e.hidden).map((e) => ({ e: e, c: calc(e, today) }))
+    .sort((a, b) => (a.c.days === 0 ? 0 : 1) - (b.c.days === 0 ? 0 : 1) || (b.e.pinned ? 1 : 0) - (a.e.pinned ? 1 : 0) || a.c.days - b.c.days);
+}
+function lightLook(e, i, L) {
+  let si = Math.max(0, THEMES.indexOf(L.theme)), ci = i % 6;
+  if (e.color && L.keep) { si = e.color.si; ci = e.color.ci; }
+  return look(si === 3 ? 0 : si, ci, 'light');
+}
+function colorIndexMap(today) { const m = {}; homeOrder(today).forEach((x, i) => { m[x.e.id] = i; }); return m; }
+const greetOf = () => { const h = nowTW().getUTCHours(); return h >= 5 && h < 11 ? '早安' : h >= 11 && h < 18 ? '午安' : '晚安'; };
+const isHalf = (lay) => lay === 'C' || lay === 'F';
+
+function navHTML(L) {
+  const tabs = [['home', '首頁'], ['all', '全部']].concat(L.addPos === '分頁列一格' ? [['add', '新增']] : []).concat([['cal', '日曆'], ['relax', '紓壓']]);
+  return '<div class="fade"></div><nav class="nav" aria-label="分頁">' + tabs.map((t) => '<button class="' + (A.tab === t[0] ? 'on' : '') + '" aria-current="' + (A.tab === t[0] ? 'page' : 'false') + '" data-a="' + (t[0] === 'add' ? 'add' : 'tab') + '" data-v="' + t[0] + '">' + ico(t[0] === 'add' ? ICON.plus : ICON[t[0]], 20) + t[1] + '</button>').join('') + '</nav>';
+}
+
+/* ---------- 首頁（版面設計室的預覽也用這個） ---------- */
+function homeHTML(L, preview) {
+  const today = todayT(), dark = isDark(L);
+  const list = homeOrder(today);
+  const T = ud(today), greet = greetOf();
+  const P = (a, v) => preview ? '' : ' data-a="' + a + '"' + (v != null ? ' data-v="' + v + '"' : '');
+  const addRow = (big, sub, dash) => '<button class="row' + (dash ? ' dash' : '') + '"' + P('add') + '><span class="ic" style="border:0">' + ico(ICON.plus, 20, 2.6) + '</span><span class="tx"><b style="font-size:15px">' + big + '</b><small>' + sub + '</small></span><span class="go">新增' + ico(ICON.chev, 14, 3) + '</span></button>';
+  let h = '<div class="sc hs" data-keep="home' + (preview ? 'p' : '') + '"><div class="zz tabpad" style="display:flex;flex-direction:column;gap:22px">';
+  h += '<header style="display:flex;align-items:flex-start;gap:10px"><div style="flex:1;min-width:0"><div style="display:flex;align-items:center;gap:8px;color:var(--accent)">' + ico(greet === '晚安' ? ICON.moon : ICON.sun, 24) + '<h1 style="font-size:24px;color:var(--text)">' + greet + '</h1></div>' +
+    '<div style="font-size:13px;font-weight:700;color:var(--sub);margin-top:4px">' + (T.getUTCMonth() + 1) + ' 月 ' + T.getUTCDate() + ' 日 星期' + WK[T.getUTCDay()] + '・<span style="white-space:nowrap">農曆' + lunarText(lp(today)) + '</span></div></div>';
+  if (L.addPos === '右上角') h += '<button class="rb" aria-label="新增日子"' + P('add') + '>' + ico(ICON.plus, 20, 2.6) + '</button>';
+  h += '<button class="rb" aria-label="接下來的提醒"' + P('bell') + '>' + ico(ICON.bell, 20, 2.3) + '</button><button class="rb" aria-label="設定"' + P('screen', 'settings') + '>' + ico(ICON.gear, 20, 2.3) + '</button></header>';
+  if (!list.length) return h + emptyHTML(preview) + '</div></div>';
+  if (L.addPos === '問候下方') h += '<div style="margin-top:-8px">' + addRow('想記住哪一天？', '生日、紀念日、倒數都可以') + '</div>';
+
+  const nR = isHalf(L.recent) ? 2 : 1;
+  const card = (x, i, lay) => {
+    const lk = lookOf(x.e, i, L, dark);
+    const half = isHalf(lay);
+    const wrap = half ? '' : lay === 'D' ? 'grid-column:1/-1;width:min(100%,250px);margin:0 auto;' : 'grid-column:1/-1;';
+    return cardHTML(x.c, lk.k, lay, { style: wrap, custom: lk.custom, side: preview ? 0 : (A.flips[x.e.id] || 0), attrs: preview ? 'tabindex="-1"' : 'data-a="flip" data-v="' + x.e.id + '" data-lp="' + x.e.id + '"' });
+  };
+  h += '<section aria-label="最近的日子" style="display:flex;flex-direction:column;gap:14px"><div class="secT">' + star(14, '#F59BC0') + '<h2>最近的日子</h2><span style="margin-left:auto;font-size:11.5px;font-weight:700;color:var(--sub)">點卡片翻面・長按更多</span></div>' +
+    '<div class="cgrid" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px">' + list.slice(0, nR).map((x, i) => card(x, i, x.e.layout || L.recent)).join('') + '</div></section>';
+
+  const miles = list.filter((x) => x.c.mile && x.c.mile.n - x.c.mile.k > 0 && x.c.mile.n - x.c.mile.k <= 120).sort((a, b) => (a.c.mile.n - a.c.mile.k) - (b.c.mile.n - b.c.mile.k)).slice(0, 2);
+  if (miles.length) {
+    h += '<section class="panel" aria-label="里程碑快到了" style="padding:14px 12px;gap:10px"><div class="secT" style="padding-left:2px">' + star(14, '#FFD27A') + '<h2>里程碑快到了</h2></div>' +
+      miles.map((x) => '<button class="row" style="min-height:0;padding:6px 14px 6px 6px"' + P('open', x.e.id) + '><span style="width:44px;height:44px;flex-shrink:0;border-radius:999px;border:2.5px solid transparent;background:linear-gradient(135deg,#FFF6D6,#FFEBB0) padding-box,linear-gradient(90deg,#FFF0A8,#FFD27A,#FFB3A0) border-box;display:flex;align-items:center;justify-content:center">' + ico(ICON.star, 20, 2.2, '#B07A12') + '</span>' +
+        '<span class="tx"><b style="font-size:15px">' + esc(x.e.name) + '</b><small>' + (x.e.type === 'timer' ? '第 ' + nf(x.c.mile.k) + ' 天' : '已經 ' + nf(x.c.mile.k) + ' 天') + '・快滿 ' + nf(x.c.mile.n) + ' 天</small></span>' +
+        '<span style="flex-shrink:0;text-align:right;line-height:1"><span style="display:block;font-size:10.5px;font-weight:900;color:var(--sub)">還差</span><span style="font-size:22px;font-weight:900;color:var(--accent)">' + (x.c.mile.n - x.c.mile.k) + '</span><span style="font-size:11px;font-weight:900;margin-left:1px">天</span></span></button>').join('') + '</section>';
+  }
+  const rest = list.slice(nR);
+  h += '<section aria-label="接下來" style="display:flex;flex-direction:column;gap:14px"><div class="secT">' + star(14, '#C7B4F0') + '<h2>接下來</h2><button class="mini" style="margin-left:auto"' + P('tab', 'all') + '>看全部' + ico(ICON.chev, 13, 3) + '</button></div>';
+  if (rest.length) h += '<div class="cgrid" style="grid-template-columns:repeat(2,minmax(0,1fr))">' + rest.map((x, i) => card(x, i + nR, x.e.layout || L.next)).join('') + '</div>';
+  else h += '<div class="note" style="padding:0 4px">目前只有一個日子，再多記幾個吧</div>';
+  if (L.addPos === '清單裡') h += addRow('新增一個日子', '生日、紀念日、計時器、倒數…', true);
+  h += '</section>';
+  return h + '</div></div>';
+}
+function emptyHTML(preview) {
+  const P = (a, v) => preview ? '' : ' data-a="' + a + '"' + (v != null ? ' data-v="' + v + '"' : '');
+  return '<div style="display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:8px 4px 0">' +
+    '<svg width="150" height="110" viewBox="0 0 150 110" aria-hidden="true"><circle cx="75" cy="58" r="40" fill="#EDE6F7"/><path d="M92 30a32 32 0 1 0 0 56 26 26 0 0 1 0-56z" fill="url(#mg)"/><defs><linearGradient id="mg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFD27A"/><stop offset="1" stop-color="#FFB3CF"/></linearGradient></defs>' +
+    '<path d="' + SP + '" transform="translate(104 14) scale(.9)" fill="#C7B4F0"/><path d="' + SP + '" transform="translate(22 22) scale(.55)" fill="#F59BC0"/><path d="' + SP + '" transform="translate(118 74) scale(.5)" fill="#FFD27A"/></svg>' +
+    '<div style="font-size:18px;font-weight:900">還沒有想記住的日子</div><div style="font-size:13px;font-weight:700;color:var(--sub)">先從家人的生日開始吧</div>' +
+    '<button class="b3 b3d" style="margin-top:8px;padding:0 26px"' + P('add') + '>' + star(18, '#FFD27A') + '新增第一個日子</button></div>' +
+    '<section class="panel">' + ph('或直接選類型') + '<div class="g3">' + opts([['birthday', '生日', ICON.birthday], ['anniv', '紀念日', ICON.anniv], ['count', '倒數', ICON.count]], () => false, preview ? 'x' : 'add') + '</div></section>' +
+    '<div style="text-align:center"><button class="mini"' + P('demo') + '>先放示範資料看看（含媽媽的生日）</button></div>';
+}
+
+/* ---------- 全部 ---------- */
+function allListHTML() {
+  const today = todayT(), dark = isDark(A.lay), L = A.lay, f = A.all;
+  const idx = colorIndexMap(today);
+  const q = f.q.trim();
+  let rows = A.events.map((e) => ({ e: e, c: calc(e, today) }))
+    .filter((x) => (f.type === 'all' || x.e.type === f.type) && (!q || x.e.name.indexOf(q) >= 0 || (x.e.note || '').indexOf(q) >= 0));
+  if (!rows.length) return '<div style="display:flex;flex-direction:column;align-items:center;gap:10px;padding:24px 0;text-align:center">' + star(40, '#E6DDF3') + '<div style="font-size:15px;font-weight:900">' + (q ? '找不到「' + esc(q) + '」' : '這一類還沒有日子') + '</div><button class="b3 b3l" data-a="allclear" style="height:46px;font-size:15px">清除搜尋和篩選</button></div>';
+  let groups;
+  if (f.sort === '類型') groups = TYPES.map((t) => [t[1], rows.filter((x) => x.e.type === t[0]).sort((a, b) => a.c.days - b.c.days)]);
+  else if (f.sort === '名稱') {
+    let coll; try { coll = new Intl.Collator('zh-TW-u-co-stroke'); } catch (e) { coll = new Intl.Collator('zh-TW'); }
+    groups = [['依名稱筆畫', rows.sort((a, b) => coll.compare(a.e.name, b.e.name))]];
+  } else {
+    rows.sort((a, b) => a.c.days - b.c.days);
+    groups = [['30 天內', rows.filter((x) => x.c.days <= 30)], ['3 個月內', rows.filter((x) => x.c.days > 30 && x.c.days <= 92)], ['更晚', rows.filter((x) => x.c.days > 92)]];
+  }
+  return groups.filter((g) => g[1].length).map((g) => '<div style="display:flex;flex-direction:column;gap:16px"><div style="font-size:13px;font-weight:900;color:var(--accent);display:flex;align-items:center;gap:6px;padding:0 4px">' + star(12, '#F59BC0') + g[0] + '・' + g[1].length + ' 個</div>' +
+    g[1].map((x) => { const lk = lookOf(x.e, idx[x.e.id] != null ? idx[x.e.id] : 0, L, dark); return cardHTML(x.c, lk.k, 'E', { custom: lk.custom, hidden: x.e.hidden, attrs: 'data-a="open" data-v="' + x.e.id + '" data-lp="' + x.e.id + '"' }); }).join('') + '</div>').join('');
+}
+function allHTML() {
+  const f = A.all;
+  const count = (t) => t === 'all' ? A.events.length : A.events.filter((e) => e.type === t).length;
+  return '<div class="sc hs" data-keep="all"><div class="zz tabpad" style="display:flex;flex-direction:column;gap:18px">' +
+    '<header style="display:flex;align-items:baseline;gap:10px"><h1 style="font-size:24px">全部</h1><span style="font-size:13px;font-weight:900;color:var(--sub)">共 ' + A.events.length + ' 個日子</span></header>' +
+    '<section class="panel">' + ph('搜尋和篩選') +
+    '<div style="position:relative"><span style="position:absolute;left:16px;top:15px;color:var(--sub)">' + ico(ICON.search, 18, 2.4) + '</span><input class="inp" style="padding-left:44px;padding-right:44px" data-in="q" value="' + esc(f.q) + '" placeholder="找名字或備註" aria-label="搜尋">' +
+    (f.q ? '<button data-a="allq0" aria-label="清除搜尋" style="position:absolute;right:8px;top:8px;width:34px;height:34px;border-radius:999px;border:0;background:var(--rowBd);color:var(--text);display:flex;align-items:center;justify-content:center">' + ico(ICON.close, 14, 3) + '</button>' : '') + '</div>' +
+    '<div class="g4">' + [['all', '全部']].concat(TYPES).map((t) => '<button class="opt two' + (f.type === t[0] ? ' on' : '') + '" style="height:52px" data-a="alltype" data-v="' + t[0] + '" aria-pressed="' + (f.type === t[0]) + '"><span>' + t[1] + '</span><small>' + count(t[0]) + '</small></button>').join('') + '</div>' +
+    '<div class="lbl">排列</div><div class="g3">' + opts([['遠近', '日子遠近'], ['類型', '類型'], ['名稱', '名稱筆畫']], (v) => f.sort === v, 'allsort') + '</div></section>' +
+    '<div id="alllist" style="display:flex;flex-direction:column;gap:22px">' + allListHTML() + '</div></div></div>' + navHTML(A.lay);
+}
+
+/* ---------- 日曆 ---------- */
+function calHTML() {
+  const today = todayT(), T = ud(today), dark = isDark(A.lay), L = A.lay, s = A.set;
+  const C = A.cal;
+  const vy = C.vy || T.getUTCFullYear(), vm = C.vm || T.getUTCMonth() + 1, sel = C.sel != null ? C.sel : today;
+  const mode = s.calMark === '圖示' ? 'icon' : s.calMark === '名字' ? 'name' : 'dot', ws = s.weekStart;
+  const evs = A.events.filter((e) => !e.hidden);
+  const idx = colorIndexMap(today);
+  const lkOf = (e) => lookOf(e, idx[e.id] || 0, L, false);
+  const byDay = {};
+  [-1, 0, 1].forEach((k) => { let y = vy, m = vm + k; if (m < 1) { m = 12; y--; } if (m > 12) { m = 1; y++; } occMonth(evs, y, m).forEach((o) => { (byDay[o.t] = byDay[o.t] || []).push(o); }); });
+  const first = Date.UTC(vy, vm - 1, 1), lead = (ud(first).getUTCDay() - ws + 7) % 7, nd = dim(vy, vm), rows = Math.ceil((lead + nd) / 7);
+  let cells = '';
+  for (let i = 0; i < rows * 7; i++) {
+    const t = first + (i - lead) * DAY, D = ud(t), dow = D.getUTCDay();
+    const inM = D.getUTCMonth() + 1 === vm, isT = t === today, isS = t === sel && !isT;
+    const list = byDay[t] || [], fe = festOf(t), p = lp(t);
+    const nc = isT ? '#FFD27A' : dow === 0 ? '#C2466F' : dow === 6 ? (dark ? '#9FD8FF' : '#2E5D8F') : 'var(--text)';
+    const lc = isT ? 'rgba(255,255,255,.88)' : fe ? '#E0679A' : 'var(--sub)';
+    const shown = mode === 'name' ? 2 : 3, extra = list.length - (mode === 'icon' ? 1 : shown);
+    let mark = '';
+    if (mode === 'dot') mark = '<span style="height:10px;display:flex;align-items:center;gap:3px;margin-top:2px">' + list.slice(0, 3).map((o) => '<span style="width:6px;height:6px;border-radius:999px;background:' + lkOf(o.e).k.dot + ';box-shadow:0 0 0 1.5px #FFFFFF"></span>').join('') + '<span style="font-size:9px;font-weight:900;color:' + lc + '">' + (extra > 0 ? '+' + extra : '') + '</span></span>';
+    else if (mode === 'icon') mark = '<span style="height:20px;display:flex;align-items:center;gap:2px;margin-top:1px">' + (list.length ? '<span style="width:19px;height:19px;border-radius:999px;background:#FFFFFF;box-shadow:0 0 0 1.5px ' + lkOf(list[0].e).k.dot + ';display:flex;align-items:center;justify-content:center">' + ico(list[0].icon, 13, 2.6, lkOf(list[0].e).k.dot) + '</span>' : '') + '<span style="font-size:9px;font-weight:900;color:' + lc + '">' + (extra > 0 ? '+' + extra : '') + '</span></span>';
+    else mark = '<span style="width:100%;min-height:32px;display:flex;flex-direction:column;gap:2px;margin-top:2px;padding:0 2px">' + list.slice(0, 2).map((o) => { const k = lkOf(o.e).k; return '<span style="display:block;height:15px;line-height:15px;border-radius:999px;padding:0 3px;font-size:9.5px;font-weight:900;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:' + k.g1 + ';color:' + k.text + '">' + esc(o.e.name) + '</span>'; }).join('') + '<span style="font-size:9px;font-weight:900;line-height:1;text-align:center;color:' + lc + '">' + (extra > 0 ? '+' + extra : '') + '</span></span>';
+    cells += '<button class="cell' + (isT ? ' tdy' : isS ? ' sel' : list.length ? ' has' : '') + (inM ? '' : ' out') + '" data-a="calpick" data-v="' + t + '" aria-pressed="' + (t === sel) + '" aria-label="' + (D.getUTCMonth() + 1) + '月' + D.getUTCDate() + '日，農曆' + lname(p) + DN[p.d - 1] + (fe ? '，' + fe : '') + (list.length ? '，' + list.length + ' 個日子' : '') + '">' +
+      '<span class="n" style="color:' + nc + '">' + D.getUTCDate() + '</span>' + (s.calLunar ? '<span class="lu" style="color:' + lc + '">' + (fe || (p.d === 1 ? lname(p) : DN[p.d - 1])) + '</span>' : '') + mark + '</button>';
+  }
+  let head = ''; for (let i = 0; i < 7; i++) { const w = (i + ws) % 7; head += '<div style="text-align:center;font-size:12px;font-weight:900;padding:2px 0 4px;color:' + (w === 0 ? '#C2466F' : w === 6 ? (dark ? '#9FD8FF' : '#2E5D8F') : 'var(--sub)') + '">' + WK[w] + '</div>'; }
+  const pA = lp(first), pB = lp(Date.UTC(vy, vm - 1, nd));
+  const gzz = (y) => gz(y) + zodOf(y) + '年';
+  const lunarRange = '農曆' + lname(pA) + (pA.m !== pB.m || pA.leap !== pB.leap ? '～' + lname(pB) : '') + '・' + (pA.y !== pB.y ? gzz(pA.y) + '～' + gzz(pB.y) : gzz(pA.y));
+  const SD = ud(sel), sp = lp(sel), sn = Math.round((sel - today) / DAY), sf = festOf(sel);
+  const rel = (n) => n === 0 ? '今天' : n === 1 ? '明天' : n > 0 ? n + ' 天後' : (-n) + ' 天前';
+  const selList = byDay[sel] || [];
+  const mList = occMonth(evs, vy, vm);
+  const navBtn = (a, d, lab) => '<button class="rb" style="width:46px;height:46px;background:linear-gradient(135deg,#2B2F6B,#5B4A8E 60%,#8C6BB0) padding-box,linear-gradient(90deg,#FFD27A,#FFB3CF,#C7B4F0) border-box;box-shadow:0 4px 0 #1B1D45;color:#FFD27A" data-a="calm" data-v="' + a + '" aria-label="' + lab + '">' + ico(d, 20, 3.4) + '</button>';
+  const showBack = sel !== today || vy !== T.getUTCFullYear() || vm !== T.getUTCMonth() + 1;
+  let h = '<div class="sc hs" data-keep="cal"><div class="zz" style="padding:18px 12px calc(124px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:16px">' +
+    '<header style="display:flex;align-items:center;gap:10px;min-height:40px;padding:0 6px"><h1 style="font-size:24px;flex:1">日曆</h1>' + (showBack ? '<button class="b3 b3l" style="height:38px;font-size:13.5px;padding:0 16px" data-a="caltoday">' + star(14, '#F59BC0') + '回到今天</button>' : '') + '</header>' +
+    '<div style="position:relative;height:64px;border-radius:999px;border:3px solid transparent;background:var(--b3l);box-shadow:0 5px 0 var(--b3lSh);padding:6px;display:flex;align-items:center;gap:8px;margin:0 4px">' + navBtn(-1, 'M14.5 6l-6 6 6 6', '上個月') +
+    '<div style="flex:1;min-width:0;text-align:center;line-height:1.2"><div style="font-size:20px;font-weight:900;color:var(--text);white-space:nowrap">' + vy + ' 年 ' + vm + ' 月</div><div class="ell" style="font-size:11.5px;font-weight:700;color:var(--sub)">' + lunarRange + '</div></div>' + navBtn(1, ICON.chev, '下個月') +
+    '<span style="position:absolute;top:-11px;right:62px">' + star(18, '#FFD27A') + '</span><span style="position:absolute;top:-12px;right:48px">' + star(10, '#FFB3CF') + '</span></div>' +
+    '<section class="panel" aria-label="月曆" style="border-width:3px;padding:10px 6px 12px;gap:6px;border-radius:26px"><div class="calg">' + head + '</div><div class="calg">' + cells + '</div>' +
+    '<div style="display:flex;align-items:center;gap:8px;padding:6px 6px 0"><span style="font-size:13px;font-weight:900;color:var(--sub2)">標示</span><div style="flex:1">' + seg([['點點', '點點'], ['圖示', '圖示'], ['名字', '名字']], s.calMark, 'calmark', true) + '</div></div></section>' +
+    '<section aria-label="選中的日子" style="display:flex;flex-direction:column;gap:12px;padding:0 4px"><div><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><h2 style="font-size:19px">' + (SD.getUTCMonth() + 1) + '月' + SD.getUTCDate() + '日 星期' + WK[SD.getUTCDay()] + '</h2>' +
+    '<span style="height:26px;line-height:26px;padding:0 11px;border-radius:999px;font-size:12px;font-weight:900;' + (sn === 0 ? 'background:linear-gradient(135deg,#2B2F6B,#5B4A8E 60%,#8C6BB0);color:#FFD27A' : 'background:var(--row);color:var(--accent);border:2px solid var(--rowBd);line-height:22px') + '">' + rel(sn) + '</span>' +
+    (sf ? '<span style="height:26px;line-height:26px;padding:0 11px;border-radius:999px;font-size:12px;font-weight:900;background:#FFE3EC;color:#7A1F45">' + sf + '</span>' : '') + '</div>' +
+    '<div style="font-size:13px;font-weight:700;color:var(--sub);margin-top:4px">農曆' + lname(sp) + DN[sp.d - 1] + '・' + gzz(sp.y) + '</div></div>';
+  if (selList.length) h += selList.map((o) => {
+    const lk = lookOf(o.e, idx[o.e.id] || 0, L, dark).k, c = calc(o.e, today);
+    const sc2 = Object.assign({}, c, { dateShort: o.line, pill: '', lead: sn === 0 ? '就是' : sn > 0 ? '還有' : '已過', numText: sn === 0 ? '今天' : nf(Math.abs(sn)), unit: sn === 0 ? '' : '天', state: '' });
+    return cardHTML(sc2, lk, 'E', { attrs: 'data-a="open" data-v="' + o.e.id + '"' });
+  }).join('');
+  else h += '<div style="border-radius:24px;border:2.5px dashed var(--dash);background:var(--row);padding:18px 16px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center">' + star(40, '#E6DDF3') + '<div style="font-size:15px;font-weight:900">這天還沒有想記住的日子</div><div style="font-size:12.5px;font-weight:700;color:var(--sub)">要不要把這天記下來？</div></div>';
+  h += '<button class="b3 b3d" style="align-self:center;height:46px;font-size:15px;padding:0 22px;color:#FFD27A" data-a="addon" data-v="' + sel + '">' + ico(ICON.plus, 16, 3) + '在 ' + (SD.getUTCMonth() + 1) + '/' + SD.getUTCDate() + ' 新增日子</button></section>' +
+    '<section aria-label="這個月的日子" style="display:flex;flex-direction:column;gap:10px;padding:4px 4px 0"><div style="font-size:13px;font-weight:900;color:var(--accent);display:flex;align-items:center;gap:6px">' + star(12, '#F59BC0') + vm + ' 月的日子・' + mList.length + ' 個</div>';
+  h += mList.length ? mList.map((o) => {
+    const D = ud(o.t), n = Math.round((o.t - today) / DAY), kl = lightLook(o.e, idx[o.e.id] || 0, L);
+    return '<button class="lrow' + (o.t === sel ? ' sel' : '') + '" data-a="calpick" data-v="' + o.t + '"><span style="width:46px;height:46px;flex-shrink:0;border-radius:999px;border:2.5px solid transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;background:linear-gradient(135deg,' + kl.g.join(',') + ') padding-box,linear-gradient(90deg,' + kl.b.join(',') + ') border-box;color:' + kl.text + '"><span style="font-size:16px;font-weight:900">' + D.getUTCDate() + '</span><span style="font-size:9.5px;font-weight:900">週' + WK[D.getUTCDay()] + '</span></span>' +
+      '<span style="flex:1;min-width:0"><span class="ell" style="display:block;font-size:15px;font-weight:900">' + esc(o.e.name) + '</span><span class="ell" style="display:block;font-size:11.5px;font-weight:700;color:var(--sub)">' + esc(o.line) + '</span></span>' +
+      '<span style="flex-shrink:0;font-size:12px;font-weight:900;color:' + (n === 0 ? '#C2466F' : n < 0 ? 'var(--sub)' : 'var(--accent)') + '">' + rel(n) + '</span></button>';
+  }).join('') : '<div style="font-size:13px;font-weight:700;color:var(--sub);padding:4px 2px">這個月還沒有日子</div>';
+  return h + '</section></div></div>' + navHTML(L);
+}
+
+/* ---------- 紓壓 ---------- */
+const KEYS = ['時', '念', '♡', 'T', 'I', 'M', 'E', '★', '☾'];
+function relaxHTML() {
+  const R = A.relax;
+  let body = '';
+  if (R.mode === 'bubble') {
+    body = '<div class="note" style="text-align:center">戳破全部會自動補一張新的</div><div style="display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;padding:10px 4px;border-radius:24px;background:var(--panelBg);border:2px solid transparent;box-shadow:var(--panelSh)">' +
+      R.pops.map((p, i) => '<button class="bub' + (p ? ' pop' : '') + '" data-a="pop" data-v="' + i + '" aria-label="泡泡"></button>').join('') + '</div>';
+  } else if (R.mode === 'keys') {
+    body = '<div style="text-align:center;font-size:14px;font-weight:900;color:var(--sub)">今天按了 <b id="kc" style="color:var(--accent);font-size:20px">' + R.keys + '</b> 下</div><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding:10px 18px">' +
+      KEYS.map((k) => '<button class="key" data-key="1" aria-label="鍵 ' + k + '">' + k + '</button>').join('') + '</div>';
+  } else {
+    body = '<div class="note" style="text-align:center">點夜空任何地方，越上面聲音越高</div><div class="sky" id="sky" role="button" aria-label="撒星星的夜空"></div>';
+  }
+  return '<div class="sc hs" data-keep="relax"><div class="zz tabpad" style="display:flex;flex-direction:column;gap:18px">' +
+    '<header><h1 style="font-size:24px">紓壓一下</h1><div style="font-size:13px;font-weight:700;color:var(--sub);margin-top:4px">記得把手機聲音打開</div></header>' +
+    seg([['bubble', '戳泡泡紙'], ['keys', '療癒鍵盤'], ['stars', '撒星星']], R.mode, 'relaxmode') + body + '</div></div>' + navHTML(A.lay);
+}
+/* ================= 新增／編輯頁 ================= */
+const ITEM = 34;
+function editLook(f) {
+  const L = A.lay, dark = isDark(L);
+  if (f.color) return lookD(f.color.si, f.color.ci, f.color.v, dark);
+  return lookD(Math.max(0, THEMES.indexOf(L.theme)), L.newColor, L.shade === '全部淺色' ? 'light' : 'night', dark);
+}
+function themeColor() { const L = A.lay; return { si: Math.max(0, THEMES.indexOf(L.theme)), ci: L.newColor, v: L.shade === '全部淺色' ? 'light' : 'night' }; }
+function editLayout(f) { return f.layout || A.lay.recent; }
+function dateOf(f, g) { return g === 'b' ? { cal: 'lunar', y: f.y2, m: f.m2, leap: !!f.leap2, d: f.d2 } : { cal: isSplit(f) ? 'solar' : f.cal, y: f.y, m: f.m, leap: !!f.leap, d: f.d }; }
+function putDate(f, g, dt) { if (g === 'b') { f.y2 = dt.y; f.m2 = dt.m; f.leap2 = dt.leap; f.d2 = dt.d; } else { f.y = dt.y; f.m = dt.m; f.leap = dt.leap; f.d = dt.d; } return f; }
+function normalize(dt) {
+  if (dt.cal === 'solar') { dt.d = Math.min(dt.d, dim(dt.y, dt.m)); dt.leap = false; return dt; }
+  const ms = yearMonths(dt.y);
+  let x = ms.find((e) => e.m === dt.m && e.leap === dt.leap);
+  if (!x) { dt.leap = false; x = ms.find((e) => e.m === dt.m && !e.leap); }
+  if (x) dt.d = Math.min(dt.d, x.len);
+  return dt;
+}
+function wheelLists(dt) {
+  const wy = [], wm = [], wd = [];
+  for (let y = 1900; y <= 2100; y++) wy.push({ v: y, label: dt.cal === 'solar' ? (y > 1911 ? y + ' 民' + (y - 1911) : String(y)) : y + ' ' + gz(y) });
+  if (dt.cal === 'solar') {
+    for (let m = 1; m <= 12; m++) wm.push({ m: m, leap: false, label: m + ' 月' });
+    for (let d = 1; d <= dim(dt.y, dt.m); d++) wd.push({ v: d, label: d + ' 日' });
+  } else {
+    const ms = yearMonths(dt.y);
+    ms.forEach((e) => wm.push({ m: e.m, leap: e.leap, label: (e.leap ? '閏' : '') + MNAME[e.m] }));
+    const x = ms.find((e) => e.m === dt.m && e.leap === !!dt.leap) || { len: 30 };
+    for (let d = 1; d <= x.len; d++) wd.push({ v: d, label: DN[d - 1] });
+  }
+  return { wy: wy, wm: wm, wd: wd, idx: { y: dt.y - 1900, m: Math.max(0, wm.findIndex((e) => e.m === dt.m && e.leap === !!dt.leap)), d: dt.d - 1 } };
+}
+function groupInfo(f, g, today, c) {
+  const split = isSplit(f);
+  const solarStr = (t) => fmt(t) + '（' + wk(t) + '）' + (ud(t).getUTCFullYear() > 1911 ? '・民國 ' + (ud(t).getUTCFullYear() - 1911) + ' 年' : '');
+  const lunarStr = (p) => gz(p.y) + '年（' + zodOf(p.y) + '）' + lunarText(p);
+  const nextStr = (word, t) => { const n = Math.round((t - today) / DAY); return '下次' + word + '：' + fmt(t) + '（' + wk(t) + '）・' + (n === 0 ? '就是今天' : '還有 ' + n + ' 天'); };
+  const o = { lines: [], next: '', warn: '' };
+  const lunarWarn = (leap, d) => { if (leap) o.warn = '閏月出生：每年在同號的正常月份提醒。'; else if (d === 30) o.warn = '三十出生：遇到小月（只有 29 天）的年份，改在廿九提醒。'; };
+  if (split && g === 'a') {
+    const st = Date.UTC(f.y, f.m - 1, f.d);
+    o.lines = [{ l: '國曆', v: solarStr(st) }];
+    const ns = nextSolarMD(f.m, f.d, today); if (ns != null) o.next = nextStr('國曆生日', ns);
+    if (f.m === 2 && f.d === 29) o.warn = '2/29 出生：平年改在 2/28 提醒。';
+    return o;
+  }
+  if (split && g === 'b') {
+    const lt = l2s(f.y2, f.m2, f.leap2, f.d2); if (lt == null) return o;
+    o.lines = [{ l: '農曆', v: lunarStr({ y: f.y2, m: f.m2, leap: f.leap2, d: f.d2 }) }, { l: '換算', v: '國曆 ' + fmt(lt) + '（' + wk(lt) + '）' }];
+    const nl = nextLunarMD(f.m2, f.d2, today); if (nl != null) o.next = nextStr('農曆生日', nl);
+    lunarWarn(f.leap2, f.d2);
+    return o;
+  }
+  const bt = birthT(f);
+  if (bt == null) { o.lines = [{ l: '', v: '這個月沒有這一天' }]; return o; }
+  o.lines = [{ l: '國曆', v: solarStr(bt) }, { l: '農曆', v: lunarStr(lp(bt)) }];
+  if (['birthday', 'memorial', 'festival', 'anniv'].indexOf(f.type) >= 0 && c.target != null && f.type !== 'anniv') o.next = nextStr(f.type === 'birthday' ? '生日' : f.type === 'memorial' ? '忌日' : '節日', c.target);
+  if (f.type === 'anniv') { const nx = nextOcc(f, bt, today); if (nx.t != null) o.next = nextStr('週年', nx.t); }
+  if (f.type === 'count') { const n = Math.round((bt - today) / DAY); o.next = n === 0 ? '就是今天' : n > 0 ? '還有 ' + n + ' 天' : '已經過了 ' + (-n) + ' 天'; }
+  if (f.cal === 'lunar') lunarWarn(f.leap, f.d); else if (f.m === 2 && f.d === 29) o.warn = '2/29 出生：平年改在 2/28 提醒。';
+  return o;
+}
+function editPreviewHTML() {
+  const E = A.edit, f = E.f, today = todayT();
+  const c = calc(f, today), k = editLook(f), lay = editLayout(f);
+  const bk = cardBack(c, k, lay, 0);
+  const n = bk.n, side = E.side || 0;
+  const w = lay === 'B' ? 'width:min(320px,100%)' : lay === 'C' ? 'width:196px' : lay === 'D' ? 'width:226px' : lay === 'E' ? 'width:min(332px,100%)' : lay === 'F' ? 'width:152px' : 'width:min(310px,100%)';
+  const hint = side === 0 ? (n > 1 ? '點卡片翻面看詳細（共 ' + n + ' 頁）' : '點卡片翻面看詳細') : side < n ? '第 ' + side + '／' + n + ' 頁・再點一下看下一頁' : (n > 1 ? '第 ' + side + '／' + n + ' 頁・' : '') + '再點一下翻回正面';
+  return '<div style="display:flex;align-items:center;justify-content:center;gap:14px;width:100%">' + cardHTML(c, k, lay, { style: w, big: true, side: side, attrs: 'data-a="eflip"', custom: !!f.color }) +
+    (lay === 'F' ? '<div style="width:152px;height:160px;border-radius:22px;border:2.5px dashed var(--dash);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--sub)">旁邊的小卡</div>' : '') + '</div>' +
+    '<div id="ehint" style="font-size:12px;font-weight:700;color:var(--sub);margin-top:14px;text-align:center">' + hint + '</div>';
+}
+function editDirty() { return JSON.stringify(A.edit.f) !== A.edit.saved; }
+function editHTML() {
+  const E = A.edit, f = E.f, today = todayT(), tab = E.tab || 'basic';
+  const c = calc(f, today);
+  const split = isSplit(f);
+  let h = '<div class="top">' +
+    '<button class="rb" aria-label="返回" data-a="eback">' + ico(ICON.back, 20, 2.6) + '</button><h1>' + (E.mode === 'add' ? '新增日子' : '編輯日子') + '</h1>' +
+    '<span id="eunsaved">' + (editDirty() ? '<span class="unsaved">還沒儲存喔</span>' : '') + '</span></div>' +
+    '<div id="epv" style="flex-shrink:0;min-height:236px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px 16px 12px">' + editPreviewHTML() + '</div>' +
+    '<div style="padding:0 16px 8px;flex-shrink:0">' + seg([['basic', '基本'], ['look', '外觀'], ['remind', '提醒']], tab, 'etab') + '</div>' +
+    '<div class="sc hs" data-keep="edit-' + tab + '"><div class="zz" style="padding:8px 16px 28px;display:flex;flex-direction:column;gap:16px">';
+
+  if (tab === 'basic') {
+    h += '<section class="panel">' + ph('類型') + '<div class="g3">' + opts(TYPES.map((t) => [t[0], t[1], ICON[t[0]]]), (v) => f.type === v, 'etype') + '</div></section>';
+    h += '<section class="panel"><label for="nm" class="ph">' + star(14, '#F59BC0') + '<h2>名稱</h2></label><input id="nm" class="inp" data-in="name" value="' + esc(f.name) + '" placeholder="例如：媽媽、結婚紀念日" maxlength="20" autocomplete="off"></section>';
+    const dateTitle = f.type === 'birthday' ? '出生日期' : f.type === 'count' ? '倒數到哪一天' : f.type === 'festival' || f.type === 'memorial' ? '日期' : '開始日期';
+    h += '<section class="panel">' + ph(dateTitle);
+    if (f.type === 'birthday') h += swRow('國曆、農曆生日不同天', '像早期身分證晚報、日期對不上時打開，兩個日子分開填，都會提醒', f.split, 'esplit');
+    const disp = (g) => {
+      const dt = dateOf(f, g);
+      if (dt.cal === 'solar') { const t = Date.UTC(dt.y, dt.m - 1, dt.d), p = lp(t); return { main: dt.y + ' 年 ' + dt.m + ' 月 ' + dt.d + ' 日（' + wk(t) + '）', sub: '國曆' + (dt.y > 1911 ? '・民國 ' + (dt.y - 1911) + ' 年' : '') + (split ? '' : '・農曆' + gz(p.y) + '年' + lunarText(p)) }; }
+      const t = l2s(dt.y, dt.m, dt.leap, dt.d);
+      return { main: '農曆 ' + dt.y + ' ' + gz(dt.y) + '年 ' + lunarText(dt), sub: t == null ? '這個月沒有這一天' : '換算國曆 ' + fmt(t) + '（' + wk(t) + '）' };
+    };
+    const grp = (g, title) => {
+      const d = disp(g), info = groupInfo(f, g, today, c);
+      return '<div style="display:flex;flex-direction:column;gap:6px">' + (split ? '<div class="lbl">' + title + '</div>' : '') +
+        '<button class="row" data-a="edate" data-v="' + g + '" aria-label="' + title + '：' + d.main + '，點一下修改"><span class="ic">' + ico(ICON.cal, 21) + '</span><span class="tx"><b style="font-size:' + (d.main.length > 16 ? 14.5 : 16) + 'px">' + d.main + '</b><small>' + d.sub + '</small></span><span class="go">修改' + ico(ICON.chev, 14, 3) + '</span></button>' +
+        (info.next ? '<div style="font-size:13px;font-weight:900;color:#E0679A;padding:0 8px">' + info.next + '</div>' : '') +
+        (info.warn ? '<div style="font-size:12.5px;font-weight:700;color:#D47A5E;padding:0 8px">' + info.warn + '</div>' : '') + '</div>';
+    };
+    h += grp('a', split ? '國曆生日（例如身分證上的）' : dateTitle);
+    if (split) h += grp('b', '農曆生日') + '<div class="note">年齡和「來到世界幾天」用農曆生日算（農曆通常是真正出生那天）</div>';
+    h += '</section>';
+    if (f.type === 'birthday') {
+      const realT = split ? l2s(f.y2, f.m2, f.leap2, f.d2) : birthT(f);
+      const rp = realT != null ? lp(realT) : null, rs = realT != null ? signOf(realT) : { name: '—', range: '' };
+      h += '<section class="panel">' + ph('生肖・星座') + '<div class="g2" style="gap:10px">' +
+        '<div style="border-radius:18px;padding:10px 14px;background:#FFF6D6;border:2px solid #FFD27A;display:flex;flex-direction:column;gap:1px;color:#5A3B0A"><span style="font-size:12px;font-weight:900">生肖</span><span style="font-size:22px;font-weight:900;line-height:1.2">屬' + (rp ? zodOf(rp.y) : '—') + '</span><span style="font-size:12px;font-weight:700">' + (rp ? gz(rp.y) + '年（農曆年算）' : '') + '</span></div>' +
+        '<div style="border-radius:18px;padding:10px 14px;background:#F1ECFF;border:2px solid #C8B8F2;display:flex;flex-direction:column;gap:1px;color:#3E2C80"><span style="font-size:12px;font-weight:900">星座</span><span style="font-size:22px;font-weight:900;line-height:1.2">' + rs.name + '</span><span style="font-size:12px;font-weight:700">' + rs.range + '</span></div></div>' +
+        '<div class="note">' + (split ? '用農曆生日換算的真正出生日（' + (realT != null ? fmt(realT) : '—') + '）來算，不是身分證上的日期' : '生肖照農曆過年分界；星座照國曆日期') + '</div>' +
+        swRow('卡片正面也顯示', '', f.showSign, 'esign') + '</section>';
+      h += '<section class="panel">' + ph('年齡顯示') + '<div class="g3">' + opts([['real', '實歲'], ['nominal', '虛歲'], ['both', '兩個都']], (v) => f.ageMode === v, 'eage') + '</div></section>';
+    }
+    h += '<section class="panel">' + swRow('釘選到最上面', '首頁會一直排在第一個', f.pinned, 'epin') + swRow('在首頁隱藏', '不想在首頁看到，但「全部」還找得到', f.hidden, 'ehide') + '</section>';
+    if (E.mode === 'edit') h += '<button class="danger" data-a="edel">' + ico(ICON.trash, 18) + '刪除這個日子</button>';
+  }
+
+  if (tab === 'look') {
+    const col = f.color || themeColor(), S = SETS[col.si];
+    h += '<section class="panel"><div class="ph" style="min-height:32px">' + star(14, '#F59BC0') + '<h2>卡片顏色</h2>' +
+      (f.color ? '<span style="font-size:11.5px;font-weight:900;color:#7A1F45;background:#FFE3EC;border-radius:999px;padding:3px 9px">自訂</span><button class="mini" style="margin-left:auto" data-a="ecolreset">用回預設</button>' : '') + '</div>' +
+      '<div style="font-size:13px;font-weight:700;color:var(--sub2)">目前：<b style="font-weight:900;color:var(--text)">' + (f.color ? colorName(f.color) : '跟著首頁主題（' + colorName(col) + '）') + '</b></div>' +
+      '<div class="lbl">色系</div><div class="g4">' + opts(SETS.map((x, i) => [i, x.name]), (v) => +v === col.si, 'ecolset') + '</div>' +
+      '<div class="lbl">顏色</div><div class="g3" style="gap:12px 10px;padding:2px 2px 4px">' + S.list.map((x, i) => { const kk = look(col.si, i, col.v), on = i === col.ci; return '<button aria-pressed="' + on + '" data-a="ecolci" data-v="' + i + '" style="position:relative;height:56px;border-radius:18px;border:3px solid transparent;font-size:13.5px;font-weight:900;background:' + kk.cardBg + ';color:' + kk.text + ';box-shadow:' + (on ? '0 0 0 2.5px #FFFFFF,0 0 0 5px #192A51' : kk.shadow.replace('0 6px', '0 4px')) + '">' + x.name + (on ? '<span style="position:absolute;top:-10px;right:-8px">' + star(22, '#FFD27A', ' stroke="#192A51" stroke-width="1.5"') + '</span>' : '') + '</button>'; }).join('') + '</div>' +
+      '<div class="lbl">深淺</div><div class="g2">' + opts([['night', '夜色'], ['light', S.dark ? '霧光' : '淺色']], (v) => col.v === v, 'ecolv') + '</div>' +
+      (isDark(A.lay) && !S.dark ? '<div class="note">現在是深色模式，卡片會自動換成深色系最接近的一組。</div>' : '') + '</section>';
+    const lay = editLayout(f);
+    h += '<section class="panel"><div class="ph" style="min-height:32px">' + star(14, '#F59BC0') + '<h2>卡片版型</h2>' + (f.layout ? '<button class="mini" style="margin-left:auto" data-a="elay" data-v="">跟著首頁</button>' : '<span class="hint">目前跟著首頁</span>') + '</div>' +
+      '<div class="g3" style="gap:12px 10px;padding:2px 2px 4px">' + LAYOUTS.map((t) => '<button class="tile' + (lay === t[0] ? ' on' : '') + '" style="height:96px" data-a="elay" data-v="' + t[0] + '" aria-pressed="' + (lay === t[0]) + '">' + layoutMini(t[0], editLook(f)) + '<span style="font-size:12.5px">' + t[0] + ' ' + t[1] + '</span>' + (lay === t[0] ? badgeStar() : '') + '</button>').join('') + '</div>';
+    if (lay === 'C') h += '<label class="row" style="cursor:pointer"><input type="file" accept="image/*" data-file="photo" hidden><span class="ic">' + ico(ICON.camera, 21) + '</span><span class="tx"><b>拍立得的照片</b><small>' + (f.photo ? '已選好，可以換一張' : '存入時會自動縮小') + '</small></span><span class="go">選照片' + ico(ICON.chev, 14, 3) + '</span></label>' +
+      (f.photo ? '<button class="mini" style="align-self:flex-start" data-a="ephoto0">拿掉照片</button>' : '');
+    h += '</section>';
+  }
+
+  if (tab === 'remind') {
+    const lunarType = ['birthday', 'memorial', 'festival', 'anniv'].indexOf(f.type) >= 0;
+    if (lunarType && !split) h += '<section class="panel">' + ph('每年照哪個日子提醒') + '<div class="g3">' + opts([['lunar', '農曆'], ['solar', '國曆'], ['both', '兩個都']], (v) => f.remindBy === v, 'erem') + '</div><div class="note">' + (f.remindBy === 'both' ? '國曆、農曆那天都會各提醒一次' : f.remindBy === 'lunar' ? '每年照農曆算，日期每年不一樣' : '每年同一個國曆日期') + '</div></section>';
+    if (split) h += '<section class="panel">' + ph('每年照哪個日子提醒') + '<div style="font-size:14px;font-weight:700;color:var(--sub2)">國曆生日、農曆生日分開填了：<b style="font-weight:900;color:var(--text)">兩個日子都會各提醒一次</b></div></section>';
+    h += '<section class="panel">' + ph('提前多久提醒', '（可多選）') + '<div class="g3">' + opts([[0, '當天'], [1, '1 天前'], [3, '3 天前'], [7, '7 天前'], [14, '14 天前'], [30, '30 天前']], (v) => f.before.indexOf(+v) >= 0, 'ebefore', true) + '</div></section>';
+    if (f.type === 'anniv' || f.type === 'timer') h += '<section class="panel">' + ph('里程碑', '（可多選）') + '<div class="g2">' + opts([['100', '每 100 天'], ['520', '520 天'], ['1314', '1314 天'], ['year', '每滿一年']], (v) => f.miles.indexOf(v) >= 0, 'emile', true) + '</div></section>';
+    h += '<section class="panel">' + ph('LINE 通知誰') + '<div class="g3">' + opts([['admin', '只有我'], ['family', '指定家人'], ['all', '全部']], (v) => f.notify === v, 'enotify') + '</div>' +
+      '<div class="note">' + (f.notify === 'admin' ? '只有你會收到 LINE 提醒' : f.notify === 'family' ? '你和下面填的家人會收到' : '全部＝所有通知對象，含家族群組') + '</div>' +
+      (f.notify === 'family' ? '<label for="fam" class="lbl">要通知的家人（多個用逗號，跟「通知對象」分頁一樣）</label><input id="fam" class="inp" data-in="family" value="' + esc(f.family) + '" placeholder="例如：爸爸, 姊姊">' : '') +
+      (f.notify === 'all' && f.type === 'birthday' ? '<div style="border-radius:16px;background:#FFF6D6;border:2px solid #FFD27A;padding:10px 14px;font-size:13px;font-weight:700;color:#5A3B0A">壽星也在群組裡，也會收到喔。想保密驚喜就選「只有我」或「指定家人」。</div>' : '') +
+      '<div style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:var(--sub)">' + ico('M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 7v5l3 2', 16) + '每天早上 9～10 點檢查，有事才發；同一人合併成一則</div>' +
+      '<div class="note" style="color:#D47A5E">LINE 提醒目前還是照試算表發；網頁 App 接上試算表（下一步）後，這裡的設定才會一起同步。</div></section>';
+    h += '<section class="panel"><label for="nt" class="ph">' + star(14, '#F59BC0') + '<h2>備註</h2></label><textarea id="nt" class="inp" rows="3" data-in="note" placeholder="想說的話、禮物點子…">' + esc(f.note) + '</textarea></section>';
+  }
+  h += '</div></div>' +
+    '<div style="flex-shrink:0;display:flex;gap:12px;padding:12px 16px calc(18px + env(safe-area-inset-bottom));background:linear-gradient(rgba(var(--fadeC),0),rgb(var(--fadeC)) 30%)">' +
+    '<button class="b3 b3l" style="flex:1" data-a="eback">取消</button><button class="b3 b3d" style="flex:1.5" data-a="esave">' + star(18, '#FFD27A') + '儲存</button></div>';
+  return h;
+}
+function layoutMini(L, k) {
+  if (L === 'A') return '<div style="width:66px;height:42px;border-radius:12px;border:2.5px solid transparent;background:' + k.cardBg + ';padding:6px;display:flex;flex-direction:column;justify-content:center;gap:5px"><span style="width:60%;height:5px;border-radius:9px;background:' + k.text + '"></span><span style="width:42%;height:10px;border-radius:9px;background:' + k.num + '"></span></div>';
+  if (L === 'B') return '<svg width="74" height="44" viewBox="-6 -4 312 176" aria-hidden="true"><path d="M20,0 H280 A20,20 0 0 1 300,20 V62 A18,18 0 0 0 300,98 V140 A20,20 0 0 1 280,160 H20 A20,20 0 0 1 0,140 V98 A18,18 0 0 0 0,62 V20 A20,20 0 0 1 20,0 Z" fill="' + k.g1 + '" stroke="' + k.b1 + '" stroke-width="14"/><line x1="210" y1="20" x2="210" y2="140" stroke="' + k.text + '" stroke-width="7" stroke-dasharray="14 14"/><rect x="232" y="62" width="48" height="36" rx="12" fill="' + k.num + '"/></svg>';
+  if (L === 'C') return '<div style="width:42px;height:48px;border-radius:8px;border:2.5px solid transparent;background:' + k.cardBg + ';padding:4px 4px 0"><div style="height:22px;border-radius:4px;background:' + k.photoBg + '"></div><span style="display:block;margin-top:5px;width:70%;height:4px;border-radius:9px;background:' + k.text + '"></span></div>';
+  if (L === 'D') return '<div style="width:46px;height:50px;border-radius:10px;border:2.5px solid transparent;background:' + k.cardBg + ';overflow:hidden;display:flex;flex-direction:column;align-items:center"><div style="width:100%;height:10px;flex-shrink:0;background:' + k.strip + '"></div><div style="font-size:21px;font-weight:900;line-height:1.4;color:' + k.num + '">' + ud(todayT()).getUTCDate() + '</div></div>';
+  if (L === 'E') return '<div style="width:80px;height:28px;border-radius:999px;border:2.5px solid transparent;background:' + k.cardBg + ';display:flex;align-items:center;gap:5px;padding:0 6px 0 3px"><span style="width:16px;height:16px;border-radius:999px;background:' + k.pill + ';flex-shrink:0"></span><span style="flex:1;height:4px;border-radius:9px;background:' + k.text + '"></span><span style="width:13px;height:9px;border-radius:9px;background:' + k.num + '"></span></div>';
+  return '<div style="display:flex;gap:5px"><div style="width:32px;height:34px;border-radius:9px;border:2.5px solid transparent;background:' + k.cardBg + ';display:flex;align-items:center;justify-content:center"><span style="width:12px;height:9px;border-radius:9px;background:' + k.num + '"></span></div><div style="width:32px;height:34px;border-radius:9px;border:2px dashed var(--dash)"></div></div>';
+}
+/* 選日期（從下方彈出） */
+function dateSheetHTML() {
+  const sh = A.sheet, f = A.edit.f, g = sh.g, split = isSplit(f), today = todayT();
+  const dt = dateOf(f, g), W = wheelLists(dt);
+  A._want = { y: W.idx.y, m: W.idx.m, d: W.idx.d };
+  const info = groupInfo(f, g, today, calc(f, today));
+  const dateTitle = f.type === 'birthday' ? '出生日期' : f.type === 'count' ? '倒數到哪一天' : f.type === 'festival' || f.type === 'memorial' ? '日期' : '開始日期';
+  const col = (k, lab, list) => '<div class="wheel" data-wheel="' + k + '" aria-label="' + lab + '">' + list.map((e, i) => '<button class="' + (i === W.idx[k] ? 'on' : '') + '" data-a="wpick" data-v="' + k + i + '">' + e.label + '</button>').join('') + '</div>';
+  return '<span class="grab"></span><div class="sheetT"><h2>' + star(16, '#FFD27A') + '選擇' + (g === 'b' ? '農曆生日' : split ? '國曆生日' : dateTitle) + '</h2>' +
+    (g === 'a' && !split ? '<div style="display:flex;gap:8px">' + opts([['solar', '國曆'], ['lunar', '農曆']], (v) => f.cal === v, 'ecal', false, '') .replace(/class="opt/g, 'style="padding:0 16px" class="opt') + '</div>' : '') + '</div>' +
+    '<div class="wheelbox"><div class="wsel" aria-hidden="true"></div><div class="wcols">' + col('y', '年', W.wy) + col('m', '月', W.wm) + col('d', '日', W.wd) + '</div></div>' +
+    '<div class="infobox">' + info.lines.map((l) => '<div>' + l.l + '　<b>' + l.v + '</b></div>').join('') + (info.next ? '<div style="color:#E0679A;font-weight:900">' + info.next + '</div>' : '') + (info.warn ? '<div style="color:#D47A5E;font-size:12.5px">' + info.warn + '</div>' : '') + '</div>' +
+    '<div class="btns"><button class="b3 b3l" data-a="dcancel">取消</button><button class="b3 b3d wide" data-a="dok">' + star(18, '#FFD27A') + '確定</button></div>';
+}
+/* ================= 設定、版面設計室、彈出視窗 ================= */
+function settingsHTML() {
+  const s = A.set, tab = A.setTab || 'look';
+  let sysDark = false; try { sysDark = matchMedia('(prefers-color-scheme: dark)').matches; } catch (e) { }
+  let h = '<div class="top"><button class="rb" aria-label="返回" data-a="home">' + ico(ICON.back, 20, 2.6) + '</button><h1>設定</h1></div>' +
+    '<div style="padding:0 16px 10px;flex-shrink:0">' + seg([['look', '外觀'], ['sound', '音效'], ['remind', '提醒'], ['other', '其他']], tab, 'settab') + '</div>' +
+    '<div class="sc hs" data-keep="set-' + tab + '"><div class="zz" style="padding:8px 16px calc(28px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:16px">';
+  if (tab === 'look') {
+    h += '<section class="panel">' + ph('深色模式') + '<div class="g3">' + opts([['light', '淺色'], ['dark', '深色'], ['auto', '跟手機']], (v) => s.dark === v, 'sdark') + '</div>' +
+      '<div class="note">' + (s.dark === 'auto' ? '現在手機是' + (sysDark ? '深色' : '淺色') + '，App 會跟著換。' : '') + '深色時，每張卡會自動換成深色色系裡最接近的一組；你單獨改過的卡也一樣對應。</div>' +
+      '<div style="display:flex;gap:10px"><div style="flex:1;height:52px;border-radius:16px;border:3px solid transparent;background:linear-gradient(135deg,#7A1F45,#A8386A 60%,#D0679A) padding-box,linear-gradient(90deg,#FFD27A,#FFC9DA,#E8B4F0) border-box;color:#FFFFFF;font-weight:900;font-size:13px;display:flex;align-items:center;justify-content:center">莓果粉</div>' + ico('M5 12h14 M13 6l6 6-6 6', 22, 2.4, 'var(--sub)') +
+      '<div style="flex:1;height:52px;border-radius:16px;border:3px solid transparent;background:linear-gradient(135deg,#351426,#4E1E3A 60%,#6B2A52) padding-box,linear-gradient(90deg,#FFC1D9,#F59BC0,#D6B4FF) border-box;box-shadow:0 0 18px rgba(245,155,192,.25);color:#FFEFF6;font-weight:900;font-size:13px;display:flex;align-items:center;justify-content:center">玫瑰夜</div></div></section>';
+    h += '<section class="panel">' + ph('大字模式') + '<div class="g3">' + opts([['m', '標準'], ['l', '大'], ['xl', '特大']], (v) => s.size === v, 'ssize') + '</div><div class="note">整個 App 的字都會跟著放大，這一頁就是預覽。</div></section>';
+    h += '<section class="panel">' + ph('版面') + rowBtn(ICON.layout, '版面設計室', '色系主題、版型、新增按鈕、背景', '打開', 'screen', 'studio') + '</section>';
+    h += '<section class="panel">' + ph('日曆') + '<div class="lbl">標示方式</div><div class="g3">' + opts([['點點', '點點'], ['圖示', '圖示'], ['名字', '名字']], (v) => s.calMark === v, 'scalmark') + '</div>' +
+      '<div class="lbl">每週從哪天開始</div><div class="g2">' + opts([[0, '星期日'], [1, '星期一']], (v) => s.weekStart === +v, 'sweek') + '</div>' + swRow('顯示農曆小字', '', s.calLunar, 'scallunar') + '</section>';
+    h += '<section class="panel">' + ph('特別的日子') + '<div class="lbl">生日當天第一次打開</div><div class="g4">' + opts([['stars', '撒星星'], ['confetti', '彩帶'], ['both', '兩個都'], ['off', '關閉']], (v) => s.celebrate === v, 'scele') + '</div>' +
+      '<button class="mini" style="align-self:flex-start" data-a="celetest">看一次慶祝畫面</button>' + swRow('開啟畫面', '打開 App 時先出現約 1 秒的星空', s.splash, 'ssplash') + '</section>';
+  }
+  if (tab === 'sound') {
+    h += '<section class="panel">' + swRow('音效', '關掉後整個 App 都不會發出聲音', s.soundOn, 'ssound') +
+      '<label for="vol" style="display:flex;justify-content:space-between;font-size:13.5px;font-weight:900;color:var(--sub2)"><span>音量</span><span id="volv">' + s.vol + '</span></label><input id="vol" type="range" min="0" max="100" value="' + s.vol + '" data-in="vol" style="accent-color:#8C6BB0;width:100%;height:28px"></section>';
+    h += '<section class="panel">' + ph('按鈕音效', '點一下就試聽') + '<div class="g2">' + opts([['bubble', '泡泡'], ['bell', '鈴鐺'], ['cream', '奶油軸'], ['off', '關閉']], (v) => s.btn === v, 'sbtn') + '</div></section>';
+    h += '<section class="panel">' + ph('翻牌音效', '點一下就試聽') + '<div class="g2">' + opts([['whoosh', '咻'], ['page', '翻頁'], ['magic', '星星魔法'], ['off', '關閉']], (v) => s.flip === v, 'sflip') + '</div></section>';
+    h += '<section class="panel">' + swRow('每次聲音微微不同', '像真的按鍵一樣，比較不會聽膩', s.vary, 'svary') + '<div class="note">iPhone 要先點一下畫面才會發出聲音；手機靜音時也聽不到。</div></section>';
+  }
+  if (tab === 'remind') {
+    h += '<section class="panel">' + ph('LINE 通知') + '<div style="display:flex;align-items:center;gap:10px;font-size:13.5px;font-weight:900"><span style="width:10px;height:10px;border-radius:999px;background:#FFC46B;flex-shrink:0"></span>官方帳號「時念｜TIME NOTE」照試算表每天提醒中</div>' +
+      '<div class="note">每天早上 9～10 點檢查，有事才發；同一人合併成一則。這個網頁 App 的日子目前存在這支手機，下一步接上試算表「時念」後，在這裡新增、修改就會同步到 LINE 提醒。</div>' +
+      rowBtn(ICON.bell, '接下來 30 天的提醒', '照每個日子的「提前多久提醒」算', '看看', 'bell') + '</section>';
+    h += '<section class="panel">' + ph('新增日子時的預設') + '<div class="note">之後每次新增日子，會先幫你選好這些，新增時還是可以改</div>' +
+      '<div class="lbl">年齡顯示</div><div class="g3">' + opts([['real', '實歲'], ['nominal', '虛歲'], ['both', '兩個都']], (v) => s.age === v, 'sage') + '</div>' +
+      '<div class="lbl">提前多久提醒（可多選）</div><div class="g3">' + opts([[0, '當天'], [1, '1 天前'], [3, '3 天前'], [7, '7 天前'], [14, '14 天前'], [30, '30 天前']], (v) => s.before.indexOf(+v) >= 0, 'sbefore', true) + '</div>' +
+      '<div class="lbl">里程碑（可多選）</div><div class="g2">' + opts([['100', '每 100 天'], ['520', '520 天'], ['1314', '1314 天'], ['year', '每滿一年']], (v) => s.miles.indexOf(v) >= 0, 'smile', true) + '</div></section>';
+  }
+  if (tab === 'other') {
+    h += '<section class="panel">' + ph('資料') + '<div style="font-size:14px;font-weight:900">現在存在：這支手機的瀏覽器裡（共 ' + A.events.length + ' 個日子）</div>' +
+      '<div class="note">' + (storageOK ? '換手機、清除瀏覽器資料就會不見，記得偶爾匯出備份。下一步接上試算表「時念」後就不用擔心了。' : '這個瀏覽器不讓 App 存資料，關掉就會不見，請先匯出備份。') + '</div>' +
+      rowBtn(ICON.down, '匯出備份', '把所有日子存成一份備份', '匯出', 'export') +
+      '<label class="row" style="cursor:pointer"><input type="file" accept=".json,application/json,text/plain" data-file="import" hidden><span class="ic">' + ico(ICON.up, 21) + '</span><span class="tx"><b>匯入備份</b><small>從備份檔把日子放回來</small></span><span class="go">匯入' + ico(ICON.chev, 14, 3) + '</span></label>' +
+      rowBtn(ICON.star, '放入示範資料', '媽媽的生日＋九個示範日子', '放入', 'demo') + '</section>';
+    h += '<section class="panel">' + ph('重設') + '<button class="danger" data-a="sreset">把這支手機的設定恢復預設</button><div class="note">只會重設外觀和音效，不會刪掉任何日子</div>' +
+      '<button class="danger" data-a="clearall">' + ico(ICON.trash, 18) + '刪掉所有日子</button></section>' +
+      '<div style="text-align:center;font-size:12px;font-weight:700;color:var(--sub);padding:6px 0">時念｜TIME NOTE　網頁 App v1.0</div>';
+  }
+  return h + '</div></div>';
+}
+
+/* ---------- 版面設計室 ---------- */
+const PRESETS = [{ label: '經典', recent: 'A', next: 'E', addPos: '清單裡' }, { label: '長輩友善', recent: 'D', next: 'D', addPos: '問候下方' }, { label: '照片牆', recent: 'C', next: 'F', addPos: '清單裡' }, { label: '快到了', recent: 'B', next: 'B', addPos: '右上角' }];
+const ADD_NOTE = { '清單裡': '放在「接下來」清單的最後一格，不會擋到卡片。', '問候下方': '問候下面多一條「想記住哪一天？」，最好找。', '分頁列一格': '底部分頁列多一格「新增」，跟其他分頁一樣大。', '右上角': '右上角鈴鐺旁邊多一顆圓形小按鈕。' };
+const sameLay = (a, b) => Object.keys(LAY_DEF).every((k) => a[k] === b[k]);
+function studioHTML() {
+  const St = A.studio, d = St.draft, tab = St.tab || 'style', zoom = !!St.zoom;
+  const si = Math.max(0, THEMES.indexOf(d.theme)), S = SETS[si], dark = S.dark;
+  const sc = zoom ? 0.8 : 0.38;
+  const dirty = !sameLay(d, A.lay);
+  const pvW = Math.round(390 * sc), pvH = Math.round(800 * sc);
+  let h = '<div class="top"><button class="rb" aria-label="返回設定" data-a="stback">' + ico(ICON.back, 20, 2.6) + '</button><h1>版面設計室</h1>' + (dirty ? '<span class="unsaved" style="color:#5A3B0A;background:#FFF6D6;border:2px solid #FFD27A;padding:3px 10px">還沒儲存喔</span>' : '') + '</div>';
+  h += '<div style="flex-shrink:0;padding:0 16px 12px;display:flex;gap:14px;align-items:flex-start;justify-content:' + (zoom ? 'center' : 'flex-start') + '">' +
+    '<div style="flex-shrink:0;padding:5px;border-radius:' + (zoom ? 34 : 22) + 'px;background:linear-gradient(135deg,#2B2F6B,#5B4A8E 60%,#8C6BB0);box-shadow:0 6px 0 #1B1D45,0 14px 26px rgba(43,47,107,.22)">' +
+    '<div aria-label="首頁預覽" style="position:relative;width:' + pvW + 'px;height:' + pvH + 'px;border-radius:' + (zoom ? 30 : 18) + 'px;overflow:hidden;contain:paint;isolation:isolate;pointer-events:none">' +
+    '<div class="pv" ' + (dark || isDark(d) ? 'data-dark' : '') + ' style="position:absolute;left:0;top:0;width:390px;height:800px;transform-origin:0 0;transform:scale(' + sc + ');background:' + pageBg(d, isDark(d)) + ';color:var(--text);--fadeC:' + fadeOf(d, isDark(d)) + '">' +
+    '<div style="position:absolute;inset:0;display:flex;flex-direction:column;overflow:hidden">' + homeHTML(d, true) + navHTMLFor(d) + '</div></div></div></div>';
+  if (!zoom) {
+    h += '<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:12px"><div class="panel" style="border-radius:22px;padding:12px 12px 10px;gap:7px"><div style="display:flex;align-items:center;gap:5px">' + star(12, '#F59BC0') + '<span style="font-size:13.5px;font-weight:900">現在的版面</span></div>' +
+      [['主題', d.theme + '・' + d.shade], ['版型', '最近 ' + d.recent + '・接下來 ' + d.next], ['新增', d.addPos], ['背景', dark ? '深色星空' : d.bg]].map((r) => '<div style="display:flex;gap:6px;font-size:12px;line-height:1.35"><span style="flex-shrink:0;width:34px;font-weight:700;color:var(--sub)">' + r[0] + '</span><span style="min-width:0;font-weight:900">' + r[1] + '</span></div>').join('') + '</div>' +
+      '<button class="b3 b3l" style="height:48px;font-size:15px" data-a="stzoom">' + ico(ICON.zoom, 17, 2.6) + '放大看</button><div style="font-size:11.5px;font-weight:700;color:var(--sub);line-height:1.45">下面改什麼，預覽馬上跟著變；按「儲存」才會真的套用。</div></div>';
+  }
+  h += '</div>';
+  if (zoom) return h + '<div style="display:flex;justify-content:center;padding-top:6px"><button class="b3 b3d" style="height:50px;padding:0 28px;font-size:16px" data-a="stzoom">回去調整</button></div>';
+  h += '<div style="flex-shrink:0;padding:0 16px 8px">' + seg([['style', '風格'], ['color', '配色'], ['layout', '版型'], ['add', '新增與背景']], tab, 'sttab') + '</div>' +
+    '<div class="sc hs" data-keep="st-' + tab + '"><div class="zz" style="padding:6px 16px calc(112px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px">';
+  if (tab === 'style') {
+    h += '<section class="panel">' + ph('色系主題', '一鍵整套換') + '<div class="g2" style="gap:12px 10px">' + THEMES.map((t, i) => '<button class="tile' + (d.theme === t ? ' on' : '') + '" style="height:64px" data-a="sttheme" data-v="' + t + '" aria-pressed="' + (d.theme === t) + '"><span style="font-size:14.5px">' + t + '</span><span style="display:flex;gap:4px">' + SETS[i].list.map((c) => '<span style="width:11px;height:11px;border-radius:999px;background:' + (SETS[i].dark ? c.nf[1] : c.nb[1]) + ';box-shadow:0 0 0 1.5px #FFFFFF"></span>').join('') + '</span>' + (d.theme === t ? badgeStar() : '') + '</button>').join('') + '</div></section>';
+    h += '<section class="panel">' + ph('一鍵版型風格') + '<div class="g2">' + PRESETS.map((p) => { const on = p.recent === d.recent && p.next === d.next && p.addPos === d.addPos; return '<button class="opt two' + (on ? ' on' : '') + '" data-a="stpreset" data-v="' + p.label + '" aria-pressed="' + on + '"><span>' + p.label + '</span><small>' + p.recent + '＋' + p.next + '・' + p.addPos + '</small></button>'; }).join('') + '</div><div class="note">一次換好「最近的日子」「接下來」的版型和「＋新增」的位置，之後還能在其他分頁細調。</div></section>';
+  }
+  if (tab === 'color') {
+    h += '<section class="panel">' + ph('卡片深淺') + '<div class="g3">' + opts([['深淺交錯', '深淺交錯'], ['全部夜色', '全部夜色'], ['全部淺色', dark ? '全部霧光' : '全部淺色']], (v) => d.shade === v, 'stshade') + '</div></section>';
+    h += '<section class="panel">' + ph('換主題時，單獨改過的卡片') + '<div class="g2">' + opts([['1', '保留我改的'], ['0', '全部一起換']], (v) => (v === '1') === d.keep, 'stkeep') + '</div><div class="note">保留的卡片會顯示粉紅「自訂」小標籤。</div></section>';
+    const newShade = d.shade === '全部淺色' ? 'light' : 'night';
+    h += '<section class="panel"><div class="ph">' + star(14, '#F59BC0') + '<h2>新增小卡時預設用</h2><span style="margin-left:auto;font-size:13px;font-weight:900;color:var(--accent)">' + S.list[d.newColor].name + '</span></div>' +
+      '<div class="g6">' + S.list.map((c, i) => { const k = look(si, i, newShade), on = i === d.newColor; return '<button aria-pressed="' + on + '" aria-label="' + c.name + '" data-a="stnew" data-v="' + i + '" style="position:relative;aspect-ratio:1;border-radius:999px;border:3px solid transparent;background:' + k.cardBg + ';' + (on ? 'box-shadow:0 0 0 3px #FFFFFF,0 0 0 6px #2B2F6B,0 5px 0 3px #1B1D45' : 'box-shadow:0 3px 0 var(--rowBd)') + '">' + (on ? '<span class="badge" style="width:22px;height:22px">' + star(13, '#FFD27A') + '</span>' : '') + '</button>'; }).join('') + '</div>' +
+      '<div class="lbl">新卡預覽</div>' + cardHTML(finish({ name: '新的日子', nameOp: 1, icon: ICON.star, typeLabel: '生日', lead: '還有', num: 30, unit: '天', pill: '新增後會照這個顏色', dateLine: '', back: [], target: todayT() + 30 * DAY, days: 30, type: 'birthday' }, todayT()), look(si, d.newColor, newShade), 'E', { attrs: 'tabindex="-1"' }) + '</section>';
+  }
+  if (tab === 'layout') {
+    [['recent', '最近的日子', 'C 拍立得、F 小方卡會兩張並排。'], ['next', '接下來', '長按單張卡片，也能另外選它自己的版型。']].forEach((g) => {
+      h += '<section class="panel">' + ph(g[1]) + '<div class="g3" style="gap:12px 8px">' + LAYOUTS.map((L) => '<button class="tile' + (d[g[0]] === L[0] ? ' on' : '') + '" style="height:62px;gap:1px" data-a="stlay" data-v="' + g[0] + L[0] + '" aria-pressed="' + (d[g[0]] === L[0]) + '"><span style="font-size:20px;line-height:1.1">' + L[0] + '</span><span style="font-size:11.5px;white-space:nowrap">' + L[1] + '</span>' + (d[g[0]] === L[0] ? badgeStar() : '') + '</button>').join('') + '</div><div class="note">' + g[2] + '</div></section>';
+    });
+  }
+  if (tab === 'add') {
+    h += '<section class="panel">' + ph('「＋新增」放哪裡') + '<div class="g2">' + opts([['清單裡', '清單裡'], ['問候下方', '問候下方'], ['分頁列一格', '分頁列一格'], ['右上角', '右上角']], (v) => d.addPos === v, 'stadd') + '</div><div class="note">' + ADD_NOTE[d.addPos] + '</div></section>';
+    h += '<section class="panel">' + ph('背景') + '<div class="g3" style="opacity:' + (dark ? 0.45 : 1) + '">' + opts([['星星點點', '星星點點', 0, dark], ['素色', '素色', 0, dark], ['淡漸層', '淡漸層', 0, dark]], (v) => d.bg === v, 'stbg') + '</div>' + (dark ? '<div class="note">深色主題固定用深色星空背景。</div>' : '') + '</section>';
+  }
+  h += '</div></div><div class="fade" style="height:110px"></div>' +
+    '<div style="position:absolute;left:16px;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));display:flex;gap:10px;z-index:5">' +
+    '<button class="b3 b3l" style="flex:1;height:52px;font-size:14.5px;padding:0 6px" data-a="streset">還原預設</button><button class="b3 b3l" style="flex:1;height:52px;font-size:15.5px;padding:0 6px" data-a="stcancel">取消</button>' +
+    '<button class="b3 b3d" style="flex:1.25;height:52px;font-size:16px;padding:0 6px" data-a="stsave">' + star(16, '#FFD27A') + '儲存</button></div>';
+  return h;
+}
+function navHTMLFor(L) { const t = A.tab; A.tab = 'home'; const h = navHTML(L).replace(/data-a="[^"]*"/g, ''); A.tab = t; return h; }
+
+/* ---------- 彈出視窗 ---------- */
+function eventById(id) { return A.events.find((e) => e.id === id); }
+function sheetHTML() {
+  const sh = A.sheet; if (!sh) return '';
+  const today = todayT(), dark = isDark(A.lay);
+  if (sh.kind === 'date') return dateSheetHTML();
+  if (sh.kind === 'leave') return '<h2 style="font-size:19px;display:flex;align-items:center;gap:6px;justify-content:center">' + star(18, '#FFD27A') + '還沒儲存喔</h2><div class="note" style="text-align:center;font-size:13.5px">' + (sh.from === 'studio' ? '版面改了還沒儲存，要套用嗎？' : '剛剛改的內容還沒存起來') + '</div>' +
+    '<button class="b3 b3d" data-a="lvsave">' + star(16, '#FFD27A') + '存起來再離開</button><button class="b3 b3l" data-a="lvdrop">不存了直接離開</button><button class="mini" style="align-self:center;height:38px;padding:0 18px" data-a="close">繼續編輯</button>';
+  if (sh.kind === 'confirm') return '<h2 style="font-size:19px;text-align:center">' + sh.title + '</h2><div class="note" style="text-align:center;font-size:13.5px">' + sh.text + '</div><div class="btns"><button class="b3 b3l" data-a="close">先不要</button><button class="b3 ' + (sh.danger ? 'b3p' : 'b3d') + ' wide" data-a="' + sh.ok + '">' + sh.okText + '</button></div>';
+  const e = sh.id ? eventById(sh.id) : null;
+  if ((sh.kind === 'menu' || sh.kind === 'del' || sh.kind === 'bless') && !e) return '';
+  const idx = colorIndexMap(today);
+  const lkE = (ev) => lookOf(ev, idx[ev.id] != null ? idx[ev.id] : 0, A.lay, dark);
+  if (sh.kind === 'del') {
+    const c = calc(e, today);
+    return '<span class="grab"></span><div class="sheetT"><h2>' + star(16, '#FFD27A') + '要刪除這個日子嗎？</h2></div>' + cardHTML(c, lkE(e).k, 'E', { attrs: 'tabindex="-1"' }) +
+      '<div class="note" style="font-size:13.5px">刪了就找不回來，LINE 提醒也會一起停掉。</div>' + rowBtn(ICON.eye, '只是不想在首頁看到？', '隱藏後在「全部」還找得到', '隱藏', 'hideit', e.id) +
+      '<div class="btns"><button class="b3 b3l" data-a="close">先不要</button><button class="b3 b3p wide" data-a="delit" data-v="' + e.id + '">' + ico(ICON.trash, 18) + '刪除</button></div>';
+  }
+  if (sh.kind === 'menu') {
+    const c = calc(e, today), lk = lkE(e);
+    let h = '<span class="grab"></span><div class="sheetT"><h2>' + star(16, '#FFD27A') + esc(e.name) + '</h2><span style="font-size:12.5px;font-weight:900;color:var(--sub)">' + TL[e.type] + '</span></div>';
+    if (!sh.part) {
+      h += rowBtn(ICON.edit, '編輯這個日子', '名字、日期、提醒', '編輯', 'open', e.id);
+      if (['birthday', 'anniv', 'festival'].indexOf(e.type) >= 0) h += rowBtn(ICON.send, '傳祝福到 LINE', '用你自己的 LINE 傳出去', '傳送', 'bless', e.id);
+      h += rowBtn(ICON.palette, '換顏色', lk.custom ? colorName(e.color) + '（自訂）' : '跟著首頁主題', '換', 'mpart', 'color') +
+        rowBtn(ICON.layout, '換版型', e.layout ? e.layout + ' ' + LAYOUTS.find((x) => x[0] === e.layout)[1] : '跟著首頁', '換', 'mpart', 'layout') +
+        '<section class="panel" style="gap:10px">' + swRow('釘選到最上面', '', e.pinned, 'mpin') + swRow('在首頁隱藏', '「全部」還找得到', e.hidden, 'mhide') + '</section>';
+    } else if (sh.part === 'color') {
+      const col = e.color || { si: Math.max(0, THEMES.indexOf(A.lay.theme)), ci: (idx[e.id] || 0) % 6, v: shadeAt(A.lay, idx[e.id] || 0) };
+      const S = SETS[col.si];
+      h += cardHTML(c, lk.k, 'E', { attrs: 'tabindex="-1"', custom: lk.custom }) +
+        '<div class="g4">' + opts(SETS.map((x, i) => [i, x.name]), (v) => +v === col.si, 'mcolset') + '</div>' +
+        '<div class="g3" style="gap:12px 10px;padding:2px">' + S.list.map((x, i) => { const kk = look(col.si, i, col.v), on = !!e.color && i === col.ci; return '<button data-a="mcolci" data-v="' + i + '" aria-pressed="' + on + '" style="position:relative;height:50px;border-radius:16px;border:3px solid transparent;font-size:13px;font-weight:900;background:' + kk.cardBg + ';color:' + kk.text + ';box-shadow:' + (on ? '0 0 0 2.5px #FFFFFF,0 0 0 5px #192A51' : kk.shadow.replace('0 6px', '0 4px')) + '">' + x.name + '</button>'; }).join('') + '</div>' +
+        '<div class="g2">' + opts([['night', '夜色'], ['light', S.dark ? '霧光' : '淺色']], (v) => col.v === v, 'mcolv') + '</div>' +
+        '<div class="btns"><button class="b3 b3l" data-a="mcol0">用回預設</button><button class="b3 b3d wide" data-a="mpart" data-v="">好了</button></div>';
+    } else {
+      h += '<div class="g3" style="gap:12px 10px;padding:2px">' + LAYOUTS.map((t) => '<button class="tile' + (e.layout === t[0] ? ' on' : '') + '" style="height:92px" data-a="mlay" data-v="' + t[0] + '">' + layoutMini(t[0], lk.k) + '<span style="font-size:12.5px">' + t[0] + ' ' + t[1] + '</span>' + (e.layout === t[0] ? badgeStar() : '') + '</button>').join('') + '</div>' +
+        '<div class="btns"><button class="b3 b3l" data-a="mlay" data-v="">跟著首頁</button><button class="b3 b3d wide" data-a="mpart" data-v="">好了</button></div>';
+    }
+    return h;
+  }
+  if (sh.kind === 'bless') return blessHTML(e, sh);
+  if (sh.kind === 'bell') {
+    const list = upcomingReminders(A.events, today, 30);
+    const bw = (b) => b === 0 ? '當天' : b + ' 天前';
+    return '<span class="grab"></span><div class="sheetT"><h2>' + star(16, '#FFD27A') + '接下來 30 天的提醒</h2></div>' +
+      (list.length ? list.slice(0, 40).map((r) => { const D = ud(r.t), n = Math.round((r.t - today) / DAY); return '<button class="lrow" data-a="open" data-v="' + r.e.id + '"><span style="width:46px;height:46px;flex-shrink:0;border-radius:999px;background:' + (n === 0 ? 'linear-gradient(135deg,#2B2F6B,#5B4A8E 60%,#8C6BB0);color:#FFD27A' : 'var(--row);color:var(--text)') + ';display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05"><span style="font-size:15px;font-weight:900">' + (D.getUTCMonth() + 1) + '/' + D.getUTCDate() + '</span><span style="font-size:9.5px;font-weight:900">週' + WK[D.getUTCDay()] + '</span></span>' +
+        '<span style="flex:1;min-width:0"><span class="ell" style="display:block;font-size:15px;font-weight:900">' + esc(r.e.name) + '</span><span class="ell" style="display:block;font-size:11.5px;font-weight:700;color:var(--sub)">' + TL[r.e.type] + '・' + fmtMD(r.ev) + ' 的' + bw(r.b) + '提醒</span></span><span style="font-size:12px;font-weight:900;color:' + (n === 0 ? '#E0679A' : 'var(--accent)') + '">' + (n === 0 ? '今天' : n === 1 ? '明天' : n + ' 天後') + '</span></button>'; }).join('')
+        : '<div class="note" style="text-align:center;padding:16px 0">接下來 30 天沒有提醒</div>') +
+      '<div class="note">LINE 提醒由試算表每天 9～10 點發送；網頁 App 接上試算表後，這裡的日子也會一起提醒。</div><button class="b3 b3l" data-a="close">好</button>';
+  }
+  if (sh.kind === 'backup') return '<span class="grab"></span><div class="sheetT"><h2>' + star(16, '#FFD27A') + '匯出備份</h2></div><div class="note">' + '會試著直接下載備份檔；如果沒有開始下載，可以按「複製」把下面整段貼到記事本或 LINE 的 Keep 存起來，要匯入時再貼回來存成 .json 檔。</div>' +
+    '<textarea class="inp" rows="7" readonly style="font-size:11.5px;font-weight:500;border-radius:18px">' + esc(sh.text) + '</textarea><div class="btns"><button class="b3 b3l" data-a="close">關閉</button><button class="b3 b3d wide" data-a="copybk">' + ico(ICON.copy, 18) + '複製</button></div>';
+  return '';
+}
+/* 傳祝福 */
+const FLEX = [
+  { label: '莓果粉', hero: 'linear-gradient(135deg,#7A1F45,#A8386A 55%,#D0679A)', border: '#FFC9DA' },
+  { label: '夜空雲', hero: 'linear-gradient(135deg,#2B2F6B,#5B4A8E 55%,#8C6BB0)', border: '#FFD27A' },
+  { label: '薄荷蘇打', hero: 'linear-gradient(135deg,#14524A,#2A7A6C 55%,#4FA593)', border: '#B5F0DC' },
+  { label: '蜜桃霧', hero: 'linear-gradient(135deg,#7A3524,#A8503A 55%,#D47A5E)', border: '#FFC2B0' }];
+const MSGS = {
+  birthday: ['生日快樂！願你每天都被溫柔對待，身體健康、笑口常開。', '祝你平安順心、天天開心，今天要好好被寵愛喔！', '謝謝你一直照顧我們，生日快樂，我們都愛你。'],
+  anniv: ['紀念日快樂！謝謝一路有你，往後也請多多指教。', '又一起走過一年了，謝謝你，愛你。', '今天是我們的日子，一起慶祝一下吧！'],
+  festival: ['節日快樂！祝你和家人平安喜樂、團團圓圓。', '佳節愉快，記得吃好吃的、好好休息喔！', '想到你，祝你節日快樂、萬事如意。'] };
+const HEAD = { birthday: ['HAPPY BIRTHDAY', '生日快樂'], anniv: ['HAPPY ANNIVERSARY', '紀念日快樂'], festival: ['HAPPY HOLIDAY', '節日快樂'] };
+function blessText(e, sh) {
+  const head = HEAD[e.type] || HEAD.birthday;
+  return '★ ' + head[1] + ' ★\n親愛的' + e.name + '：\n' + sh.text + '\n\n— 從「時念」送出';
+}
+function blessHTML(e, sh) {
+  const fx = FLEX[sh.fx || 0], head = HEAD[e.type] || HEAD.birthday, list = MSGS[e.type] || MSGS.birthday;
+  const c = calc(e, todayT());
+  const foot = e.type === 'birthday' ? (isSplit(e) ? '農曆' + lunarText({ m: e.m2, leap: e.leap2, d: e.d2 }) : c.dLunar) : c.dLunar;
+  return '<span class="grab"></span><div class="sheetT"><h2>' + star(16, '#FFD27A') + '傳祝福到 LINE</h2></div>' +
+    '<div style="align-self:center;width:min(290px,100%);border-radius:20px;overflow:hidden;border:3px solid ' + fx.border + ';background:#FFFFFF;box-shadow:0 6px 18px rgba(43,47,107,.18)">' +
+    '<div style="background:' + fx.hero + ';padding:18px 16px 16px;text-align:center;color:#FFFFFF"><div style="font-size:11px;font-weight:900;letter-spacing:1px;color:#FFD27A">★ ' + head[0] + ' ★</div><div style="font-size:26px;font-weight:900;margin-top:4px">' + head[1] + '</div><div style="font-size:14px;font-weight:700;margin-top:2px;opacity:.92">親愛的' + esc(e.name) + '</div></div>' +
+    '<div style="padding:14px 16px 12px;color:#192A51;font-size:14px;font-weight:700;line-height:1.6">' + esc(sh.text) + '<div style="margin-top:10px;font-size:11.5px;color:#8E87A6">' + foot.replace('農曆', '農曆') + '・從時念送出</div></div></div>' +
+    '<div class="lbl">卡片顏色</div><div class="g4">' + FLEX.map((f, i) => '<button class="tile' + ((sh.fx || 0) === i ? ' on' : '') + '" style="height:58px;padding:4px" data-a="bfx" data-v="' + i + '"><span style="width:100%;height:22px;border-radius:9px;background:' + f.hero + '"></span><span style="font-size:11.5px">' + f.label + '</span>' + ((sh.fx || 0) === i ? badgeStar(12) : '') + '</button>').join('') + '</div>' +
+    '<div class="lbl">祝福語（可以自己改）</div><div style="display:flex;flex-direction:column;gap:8px">' + list.map((m, i) => '<button class="opt' + (sh.text === m ? ' on' : '') + '" style="height:auto;min-height:44px;padding:8px 14px;white-space:normal;text-align:left;justify-content:flex-start;border-radius:18px;font-size:13.5px;line-height:1.45" data-a="bmsg" data-v="' + i + '">' + m + '</button>').join('') + '</div>' +
+    '<textarea class="inp" rows="3" data-in="bless" aria-label="祝福語">' + esc(sh.text) + '</textarea>' +
+    '<div class="note">會打開 LINE 讓你選要傳給誰，用你自己的名義送出。（漂亮的卡片樣式要等「LINE 迷你 App」那一步做好才能直接傳）</div>' +
+    '<div class="btns"><button class="b3 b3l" data-a="bcopy">' + ico(ICON.copy, 18) + '複製文字</button><a class="b3 b3g wide" id="blink" href="https://line.me/R/share?text=' + encodeURIComponent(blessText(e, sh)) + '" target="_blank" rel="noopener" data-a="bsent">' + ico(ICON.send, 18) + '傳到 LINE</a></div>';
+}
+/* 生日慶祝 */
+function celebrateHTML(e) {
+  const fx = A.set.celebrate, today = todayT();
+  const c = calc(e, today), idx = colorIndexMap(today), dark = isDark(A.lay);
+  const lk = lookOf(e, idx[e.id] || 0, A.lay, dark).k;
+  const COLS = ['#FFD27A', '#FFB3CF', '#C7B4F0', '#A9D4F5', '#B5F0DC', '#FFC2B0', '#FFF0A8'];
+  let pcs = '';
+  if (fx !== 'off') for (let i = 0; i < 46; i++) {
+    const isStar = fx === 'stars' ? true : fx === 'confetti' ? false : i % 2 === 0;
+    const size = 10 + Math.round(Math.random() * 14), col = COLS[i % COLS.length];
+    pcs += '<span class="piece" style="left:' + (Math.random() * 96).toFixed(1) + '%;animation-duration:' + (2.6 + Math.random() * 2.2).toFixed(2) + 's;animation-delay:' + (Math.random() * 2.4).toFixed(2) + 's"><i style="animation-duration:' + (1.4 + Math.random() * 1.4).toFixed(2) + 's">' +
+      (isStar ? star(size, col) : '<span style="display:block;width:' + Math.round(size * 0.55) + 'px;height:' + size + 'px;border-radius:3px;background:' + col + '"></span>') + '</i></span>';
+  }
+  return '<div class="celebrate" role="dialog" aria-label="生日慶祝">' + pcs +
+    '<button aria-label="關閉" data-a="celeclose" style="position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;width:44px;height:44px;border-radius:999px;border:2px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#FFFFFF;display:flex;align-items:center;justify-content:center;z-index:2">' + ico(ICON.close, 18, 2.6) + '</button>' +
+    '<div style="position:relative;z-index:1;text-align:center"><div style="font-size:14px;font-weight:900;color:#FFD27A;letter-spacing:1px">★ HAPPY BIRTHDAY ★</div><div style="font-size:28px;font-weight:900;margin-top:6px">今天是 ' + esc(e.name) + ' 的生日</div><div style="font-size:14px;font-weight:700;color:#C9C4E6;margin-top:6px">' + c.pill + '・' + c.dLunar + '</div></div>' +
+    '<div style="position:relative;z-index:1;width:min(320px,100%)">' + cardHTML(c, lk, 'A', { attrs: 'tabindex="-1"' }) + '</div>' +
+    '<div style="position:relative;z-index:1;display:flex;flex-direction:column;gap:14px;width:min(300px,100%)"><button class="b3 b3g" data-a="bless" data-v="' + e.id + '">' + ico(ICON.send, 18) + '傳祝福到 LINE</button><button class="b3 b3n" data-a="celeagain" data-v="' + e.id + '">' + star(18, '#FFD27A') + '再撒一次</button></div></div>';
+}
+function splashHTML() {
+  return '<div class="splash" id="splash" aria-hidden="true"><div class="logo" style="width:96px;height:96px;border-radius:28px;border:4px solid transparent;background:linear-gradient(135deg,#2B2F6B,#5B4A8E 60%,#8C6BB0) padding-box,linear-gradient(90deg,#FFD27A,#FFB3CF,#C7B4F0) border-box;box-shadow:0 8px 0 #0B0C14,0 0 40px rgba(199,180,240,.35);display:flex;align-items:center;justify-content:center;position:relative">' +
+    '<svg width="58" height="58" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 15.5A7 7 0 0 1 8.5 6a7 7 0 1 0 8.5 9.5z" fill="#FFD27A"/></svg><span style="position:absolute;top:14px;right:16px">' + star(16, '#FFB3CF') + '</span><span style="position:absolute;bottom:18px;left:16px">' + star(10, '#C7B4F0') + '</span></div>' +
+    '<div style="font-size:26px;font-weight:900;letter-spacing:2px">時念 <span style="font-size:15px;color:#FFD27A;letter-spacing:1px">TIME NOTE</span></div><div style="font-size:14px;font-weight:700;color:#C9C4E6">把重要的日子，好好記住</div>' +
+    '<div class="dots3"><span style="background:#FFD27A"></span><span style="background:#FFB3CF;animation-delay:.15s"></span><span style="background:#C7B4F0;animation-delay:.3s"></span></div></div>';
+}
+/* ================= 狀態、動作、啟動 ================= */
+const A = {
+  events: [], lay: Object.assign({}, LAY_DEF, load(KEY.lay, {})), set: Object.assign({}, SET_DEF, load(KEY.set, {})),
+  tab: 'home', screen: null, flips: {}, edit: null, studio: null, setTab: 'look', sheet: null,
+  all: { q: '', type: 'all', sort: '遠近' }, cal: {}, relax: { mode: 'bubble', pops: Array(32).fill(false), keys: 0 }
+};
+const $ = (s) => document.querySelector(s);
+const $app = $('#app'), $view = $('#view'), $sheet = $('#sheet'), $fx = $('#fx'), $toast = $('#toast');
+function sysDark() { try { return matchMedia('(prefers-color-scheme: dark)').matches; } catch (e) { return false; } }
+function isDark(L) { const s = A.set; return L.theme === '深色' || s.dark === 'dark' || (s.dark === 'auto' && sysDark()); }
+
+function normEvent(o) {
+  const e = Object.assign(blankEvent(o.type || 'birthday', A.set, todayT()), o);
+  ['y', 'm', 'd', 'y2', 'm2', 'd2'].forEach((k) => { e[k] = +e[k] || 0; });
+  if (!e.y) { const t = ud(todayT()); e.y = t.getUTCFullYear(); e.m = t.getUTCMonth() + 1; e.d = t.getUTCDate(); }
+  if (!Array.isArray(e.before)) e.before = A.set.before.slice();
+  if (!Array.isArray(e.miles)) e.miles = A.set.miles.slice();
+  e.name = String(e.name || '').slice(0, 40);
+  return e;
+}
+function saveEvents() {
+  if (!store(KEY.ev, A.events) && !A._warned) { A._warned = true; setTimeout(() => toast('這個瀏覽器存不了資料，記得匯出備份', 'warn'), 2100); }
+}
+function setS(p) { Object.assign(A.set, p); Snd.set = A.set; store(KEY.set, A.set); render(); }
+function toast(text, kind, icon) {
+  kind = kind || 'ok';
+  $toast.innerHTML = '<div class="toast ' + kind + '" role="status">' + ico(icon || (kind === 'ok' ? ICON.check : ICON.warn), 16, 3) + esc(text) + '</div>';
+  clearTimeout(A._tt); A._tt = setTimeout(() => { $toast.innerHTML = ''; }, 2200);
+}
+
+/* ---------- 畫面 ---------- */
+function render() {
+  const keep = {};
+  $view.querySelectorAll('[data-keep]').forEach((el) => { keep[el.dataset.keep] = el.scrollTop; });
+  const dark = isDark(A.lay);
+  if (dark) $app.setAttribute('data-dark', ''); else $app.removeAttribute('data-dark');
+  $app.style.setProperty('--z', { m: 1, l: 1.14, xl: 1.3 }[A.set.size] || 1);
+  $app.style.background = pageBg(A.lay, dark);
+  $app.style.setProperty('--fadeC', fadeOf(A.lay, dark));
+  document.querySelector('meta[name=theme-color]').setAttribute('content', dark ? '#12141F' : '#FBF7FB');
+  let h;
+  if (A.screen === 'edit' && A.edit) h = editHTML();
+  else if (A.screen === 'settings') h = settingsHTML();
+  else if (A.screen === 'studio' && A.studio) h = studioHTML();
+  else if (A.tab === 'all') h = allHTML();
+  else if (A.tab === 'cal') h = calHTML();
+  else if (A.tab === 'relax') h = relaxHTML();
+  else h = homeHTML(A.lay, false) + navHTML(A.lay);
+  $view.innerHTML = '<div class="scr">' + h + '</div>';
+  $view.querySelectorAll('[data-keep]').forEach((el) => { if (keep[el.dataset.keep] != null) el.scrollTop = keep[el.dataset.keep]; });
+  renderSheet(false);
+}
+function renderSheet(anim) {
+  const sh = A.sheet;
+  if (!sh) { $sheet.innerHTML = ''; return; }
+  const old = $sheet.querySelector('.sheet,.dlg'), st = old ? old.scrollTop : 0;
+  const center = sh.kind === 'leave' || sh.kind === 'confirm';
+  const na = anim ? '' : ' style="animation:none"';
+  $sheet.innerHTML = '<div class="ov' + (center ? ' center' : '') + '"><button class="scrim" aria-label="關閉"' + na + ' data-a="' + (sh.kind === 'date' ? 'dcancel' : 'close') + '"></button>' +
+    '<div class="' + (center ? 'dlg' : 'sheet') + ' hs" role="dialog"' + na + '>' + sheetHTML() + '</div></div>';
+  const nw = $sheet.querySelector('.sheet,.dlg'); if (nw && !anim) nw.scrollTop = st;
+  if (sh.kind === 'date') syncWheels();
+}
+function openSheet(s) { A.sheet = s; renderSheet(true); }
+function closeSheet() { A.sheet = null; renderSheet(false); }
+function updateEditPreview() {
+  const pv = $('#epv'); if (pv) pv.innerHTML = editPreviewHTML();
+  const u = $('#eunsaved'); if (u) u.innerHTML = editDirty() ? '<span class="unsaved">還沒儲存喔</span>' : '';
+}
+
+/* ---------- 選日期滾輪 ---------- */
+A._wt = {}; A._wIgnore = 0;
+function syncWheels() {
+  const w = A._want || {};
+  A._wIgnore = Date.now() + 250;
+  $sheet.querySelectorAll('[data-wheel]').forEach((el) => { const k = el.dataset.wheel; if (w[k] != null) el.scrollTop = w[k] * ITEM; });
+}
+function applyWheel(k, idx) {
+  const sh = A.sheet; if (!sh || sh.kind !== 'date') return;
+  const f = A.edit.f, g = sh.g, dt = dateOf(f, g), W = wheelLists(dt);
+  if (k === 'y') { const e = W.wy[Math.max(0, Math.min(idx, W.wy.length - 1))]; if (e.v === dt.y) return; dt.y = e.v; }
+  if (k === 'm') { const e = W.wm[Math.max(0, Math.min(idx, W.wm.length - 1))]; if (e.m === dt.m && e.leap === !!dt.leap) return; dt.m = e.m; dt.leap = e.leap; }
+  if (k === 'd') { const e = W.wd[Math.max(0, Math.min(idx, W.wd.length - 1))]; if (e.v === dt.d) return; dt.d = e.v; }
+  putDate(f, g, normalize(dt));
+  Snd.play(A.set.btn === 'off' ? 'off' : 'cream');
+  renderSheet(false); updateEditPreview();
+}
+document.addEventListener('scroll', (ev) => {
+  const el = ev.target; if (!el || !el.dataset || !el.dataset.wheel) return;
+  if (Date.now() < A._wIgnore) return;
+  const k = el.dataset.wheel;
+  clearTimeout(A._wt[k]);
+  A._wt[k] = setTimeout(() => applyWheel(k, Math.round(el.scrollTop / ITEM)), 140);
+}, true);
+
+/* ---------- 新增／編輯 ---------- */
+function openEdit(mode, id, o) {
+  o = o || {};
+  const today = todayT();
+  const f = mode === 'add' ? blankEvent(o.type || 'birthday', A.set, today, o.dateT) : JSON.parse(JSON.stringify(eventById(id)));
+  A.edit = { mode: mode, id: f.id, f: f, saved: JSON.stringify(f), tab: 'basic', side: 0, back: { screen: A.screen } };
+  A.sheet = null; A.screen = 'edit';
+  render();
+  const sc = $view.querySelector('.sc'); if (sc) sc.scrollTop = 0;
+}
+function closeEdit() { const b = A.edit ? A.edit.back : { screen: null }; A.edit = null; A.screen = b.screen === 'edit' ? null : b.screen; A.sheet = null; render(); }
+function setF(p) { Object.assign(A.edit.f, p); render(); }
+function switchCal(cal) {
+  const f = A.edit.f; if (f.cal === cal) return;
+  const t = birthT(f); if (t == null) return;
+  if (cal === 'lunar') { const p = lp(t); Object.assign(f, normalize({ cal: 'lunar', y: Math.max(1900, p.y), m: p.m, leap: p.leap, d: p.d })); if (['birthday', 'memorial', 'festival'].indexOf(f.type) >= 0) f.remindBy = 'lunar'; }
+  else { const d = ud(t); Object.assign(f, { cal: 'solar', y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate(), leap: false, remindBy: 'solar' }); }
+}
+function toggleSplit() {
+  const f = A.edit.f;
+  if (f.split) { if (f.y2) Object.assign(f, { split: false, cal: 'lunar', y: f.y2, m: f.m2, leap: f.leap2, d: f.d2, remindBy: 'lunar' }); else f.split = false; return; }
+  const t = birthT(f); if (t == null) return;
+  const d = ud(t), p = lp(t);
+  Object.assign(f, { split: true, cal: 'solar', y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate(), leap: false, y2: Math.max(1900, p.y), m2: p.m, leap2: p.leap, d2: p.d, remindBy: 'both' });
+}
+const toggleIn = (arr, v) => (arr.indexOf(v) >= 0 ? arr.filter((x) => x !== v) : arr.concat([v]));
+function saveEdit() {
+  const E = A.edit, f = E.f;
+  f.name = (f.name || '').trim();
+  if (!f.name) { E.tab = 'basic'; render(); toast('先幫這個日子取個名字吧', 'warn'); const nm = $('#nm'); if (nm) nm.focus(); return false; }
+  if (E.mode === 'add') A.events.push(f); else A.events = A.events.map((e) => (e.id === f.id ? f : e));
+  saveEvents();
+  Snd.play('melody');
+  delete A.flips[f.id];
+  closeEdit();
+  toast('已儲存「' + f.name + '」');
+  return true;
+}
+function curColor(e) { const idx = colorIndexMap(todayT()), i = idx[e.id] || 0; return e.color || { si: Math.max(0, THEMES.indexOf(A.lay.theme)), ci: i % 6, v: shadeAt(A.lay, i) }; }
+function resizePhoto(file, cb) {
+  const fr = new FileReader();
+  fr.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      const W = 520, sc = Math.min(1, W / img.width), cv = document.createElement('canvas');
+      cv.width = Math.round(img.width * sc); cv.height = Math.round(img.height * sc);
+      cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+      cb(cv.toDataURL('image/jpeg', 0.8));
+    };
+    img.onerror = () => toast('這張照片打不開，換一張試試', 'bad');
+    img.src = fr.result;
+  };
+  fr.readAsDataURL(file);
+}
+function showCelebrate(e) {
+  if (!e) return;
+  $fx.innerHTML = celebrateHTML(e);
+  Snd.play('fanfare');
+}
+function checkCelebrate() {
+  if (A.set.celebrate === 'off') return;
+  const today = todayT(), seen = load(KEY.seen, {}), dk = dayKey(today);
+  const e = A.events.find((x) => !x.hidden && x.type === 'birthday' && calc(x, today).days === 0 && !seen[dk + ':' + x.id]);
+  if (!e) return;
+  const ns = {}; Object.keys(seen).forEach((k) => { if (k.indexOf(dk) === 0) ns[k] = 1; });
+  ns[dk + ':' + e.id] = 1; store(KEY.seen, ns);
+  showCelebrate(e);
+}
+function backupText() { return JSON.stringify({ app: '時念 TIME NOTE', version: 1, savedAt: new Date().toISOString(), events: A.events }); }
+function copyText(t, ok) {
+  try { navigator.clipboard.writeText(t).then(() => toast(ok), () => toast('複製不了，請長按文字自己複製', 'bad')); } catch (e) { toast('複製不了，請長按文字自己複製', 'bad'); }
+}
+
+/* ---------- 動作 ---------- */
+const NOSND = { flip: 1, eflip: 1, sbtn: 1, sflip: 1, esave: 1, stsave: 1, pop: 1, celeagain: 1, celetest: 1, ssound: 1, lvsave: 1, wpick: 1 };
+const ACT = {
+  tab(v) { A.tab = v; A.screen = null; render(); },
+  home() { A.screen = null; render(); },
+  screen(v) { if (v === 'studio') A.studio = { draft: Object.assign({}, A.lay), tab: 'style', zoom: false }; A.screen = v; render(); const sc = $view.querySelector('.sc'); if (sc) sc.scrollTop = 0; },
+  add(v) { openEdit('add', null, { type: TL[v] ? v : 'birthday' }); },
+  addon(v) { openEdit('add', null, { dateT: +v }); },
+  open(v) { closeSheet(); if (eventById(v)) openEdit('edit', v); },
+  flip(v, el) { A.flips[v] = flipCard(el, A.set); },
+  bell() { openSheet({ kind: 'bell' }); },
+  close() { closeSheet(); },
+  demo() { demoEvents(A.set).forEach((e) => A.events.push(e)); saveEvents(); A.screen = null; A.tab = 'home'; render(); toast('已放入示範資料'); },
+
+  /* 編輯頁 */
+  eback() { if (editDirty()) openSheet({ kind: 'leave', from: 'edit' }); else closeEdit(); },
+  esave() { saveEdit(); },
+  etab(v) { A.edit.tab = v; render(); const sc = $view.querySelector('.sc'); if (sc) sc.scrollTop = 0; },
+  eflip(v, el) { A.edit.side = flipCard(el, A.set); const n = +el.dataset.pages, s = A.edit.side, h = $('#ehint'); if (h) h.textContent = s === 0 ? (n > 1 ? '點卡片翻面看詳細（共 ' + n + ' 頁）' : '點卡片翻面看詳細') : s < n ? '第 ' + s + '／' + n + ' 頁・再點一下看下一頁' : (n > 1 ? '第 ' + s + '／' + n + ' 頁・' : '') + '再點一下翻回正面'; },
+  etype(v) { A.edit.side = 0; setF({ type: v }); },
+  esplit() { toggleSplit(); A.edit.side = 0; render(); },
+  esign() { setF({ showSign: !A.edit.f.showSign }); },
+  eage(v) { setF({ ageMode: v }); },
+  epin() { setF({ pinned: !A.edit.f.pinned }); },
+  ehide() { setF({ hidden: !A.edit.f.hidden }); },
+  edel() { openSheet({ kind: 'del', id: A.edit.f.id }); },
+  edate(v) { openSheet({ kind: 'date', g: v, bk: JSON.stringify(A.edit.f) }); },
+  dok() { closeSheet(); render(); },
+  dcancel() { const sh = A.sheet; if (sh && sh.bk) A.edit.f = JSON.parse(sh.bk); closeSheet(); render(); },
+  wpick(v) { const k = v.charAt(0), i = +v.slice(1), el = $sheet.querySelector('[data-wheel="' + k + '"]'); if (el) el.scrollTo({ top: i * ITEM, behavior: 'smooth' }); },
+  ecal(v) { switchCal(v); renderSheet(false); updateEditPreview(); },
+  ecolset(v) { const c = A.edit.f.color || themeColor(); setF({ color: { si: +v, ci: c.ci, v: c.v } }); },
+  ecolci(v) { const c = A.edit.f.color || themeColor(); setF({ color: { si: c.si, ci: +v, v: c.v } }); },
+  ecolv(v) { const c = A.edit.f.color || themeColor(); setF({ color: { si: c.si, ci: c.ci, v: v } }); },
+  ecolreset() { setF({ color: null }); },
+  elay(v) { A.edit.side = 0; setF({ layout: v || null }); },
+  ephoto0() { setF({ photo: null }); },
+  erem(v) { setF({ remindBy: v }); },
+  ebefore(v) { setF({ before: toggleIn(A.edit.f.before, +v).sort((a, b) => a - b) }); },
+  emile(v) { setF({ miles: toggleIn(A.edit.f.miles, v) }); },
+  enotify(v) { setF({ notify: v }); },
+  lvsave() { const from = A.sheet && A.sheet.from; closeSheet(); if (from === 'studio') ACT.stsave(); else saveEdit(); },
+  lvdrop() { const from = A.sheet && A.sheet.from; closeSheet(); if (from === 'studio') { A.studio = null; A.screen = 'settings'; render(); } else closeEdit(); },
+  delit(v) { const e = eventById(v); A.events = A.events.filter((x) => x.id !== v); saveEvents(); closeSheet(); if (A.screen === 'edit') closeEdit(); else render(); toast('已刪除' + (e ? '「' + e.name + '」' : '') + '，提醒也停了'); },
+  hideit(v) { const e = eventById(v); if (e) { e.hidden = true; saveEvents(); } closeSheet(); if (A.screen === 'edit') closeEdit(); else render(); toast('已隱藏，在「全部」還找得到'); },
+
+  /* 長按選單 */
+  mpart(v) { A.sheet.part = v || null; renderSheet(false); },
+  mpin() { const e = eventById(A.sheet.id); e.pinned = !e.pinned; saveEvents(); render(); },
+  mhide() { const e = eventById(A.sheet.id); e.hidden = !e.hidden; saveEvents(); render(); toast(e.hidden ? '已隱藏，在「全部」還找得到' : '又會出現在首頁了'); },
+  mcolset(v) { const e = eventById(A.sheet.id), c = curColor(e); e.color = { si: +v, ci: c.ci, v: c.v }; saveEvents(); render(); },
+  mcolci(v) { const e = eventById(A.sheet.id), c = curColor(e); e.color = { si: c.si, ci: +v, v: c.v }; saveEvents(); render(); },
+  mcolv(v) { const e = eventById(A.sheet.id), c = curColor(e); e.color = { si: c.si, ci: c.ci, v: v }; saveEvents(); render(); },
+  mcol0() { const e = eventById(A.sheet.id); e.color = null; saveEvents(); render(); },
+  mlay(v) { const e = eventById(A.sheet.id); e.layout = v || null; delete A.flips[e.id]; saveEvents(); render(); },
+
+  /* 傳祝福 */
+  bless(v) { $fx.innerHTML = ''; const e = eventById(v); if (!e) return; openSheet({ kind: 'bless', id: v, fx: 0, text: (MSGS[e.type] || MSGS.birthday)[0] }); },
+  bfx(v) { A.sheet.fx = +v; renderSheet(false); },
+  bmsg(v) { const e = eventById(A.sheet.id); A.sheet.text = (MSGS[e.type] || MSGS.birthday)[+v]; renderSheet(false); },
+  bcopy() { const e = eventById(A.sheet.id); copyText(blessText(e, A.sheet), '已複製祝福文字'); },
+  bsent() { setTimeout(() => { closeSheet(); toast('祝福已經交給 LINE 囉', 'ok', ICON.send); }, 400); return 'keep'; },
+
+  /* 慶祝 */
+  celeclose() { $fx.innerHTML = ''; },
+  celeagain(v) { showCelebrate(eventById(v)); },
+  celetest() { const today = todayT(); const b = A.events.filter((e) => e.type === 'birthday').sort((a, c) => calc(a, today).days - calc(c, today).days)[0]; if (!b) { toast('先新增一個生日才能看喔', 'warn'); return; } const keep = A.set.celebrate; if (keep === 'off') A.set.celebrate = 'both'; showCelebrate(b); A.set.celebrate = keep; },
+
+  /* 全部 */
+  alltype(v) { A.all.type = v; render(); },
+  allsort(v) { A.all.sort = v; render(); },
+  allclear() { A.all = { q: '', type: 'all', sort: A.all.sort }; render(); },
+  allq0() { A.all.q = ''; render(); },
+
+  /* 日曆 */
+  calm(v) { const T = ud(todayT()); let y = A.cal.vy || T.getUTCFullYear(), m = (A.cal.vm || T.getUTCMonth() + 1) + +v; if (m < 1) { m = 12; y--; } if (m > 12) { m = 1; y++; } const tm = T.getUTCFullYear() === y && T.getUTCMonth() + 1 === m; A.cal = { vy: y, vm: m, sel: tm ? todayT() : Date.UTC(y, m - 1, 1) }; render(); },
+  caltoday() { A.cal = {}; render(); },
+  calpick(v) { const t = +v, D = ud(t); A.cal = { vy: D.getUTCFullYear(), vm: D.getUTCMonth() + 1, sel: t }; render(); },
+  calmark(v) { setS({ calMark: v }); },
+
+  /* 紓壓 */
+  relaxmode(v) { A.relax.mode = v; render(); },
+  pop(v, el) {
+    const R = A.relax; if (R.pops[+v]) return;
+    R.pops[+v] = true; el.classList.add('pop'); Snd.play('pop');
+    if (R.pops.every(Boolean)) setTimeout(() => { R.pops = Array(32).fill(false); Snd.play('melody'); if (A.tab === 'relax' && !A.screen) render(); }, 600);
+  },
+
+  /* 設定 */
+  settab(v) { A.setTab = v; render(); },
+  sdark(v) { setS({ dark: v }); }, ssize(v) { setS({ size: v }); },
+  scalmark(v) { setS({ calMark: v }); }, sweek(v) { setS({ weekStart: +v }); }, scallunar() { setS({ calLunar: !A.set.calLunar }); },
+  scele(v) { setS({ celebrate: v }); }, ssplash() { setS({ splash: !A.set.splash }); },
+  ssound() { setS({ soundOn: !A.set.soundOn }); Snd.play(A.set.btn); },
+  sbtn(v) { setS({ btn: v }); Snd.play(v); }, sflip(v) { setS({ flip: v }); Snd.play(v); },
+  svary() { setS({ vary: !A.set.vary }); },
+  sage(v) { setS({ age: v }); },
+  sbefore(v) { setS({ before: toggleIn(A.set.before, +v).sort((a, b) => a - b) }); },
+  smile(v) { setS({ miles: toggleIn(A.set.miles, v) }); },
+  export() {
+    const t = backupText();
+    let dl = false;
+    try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t], { type: 'application/json' })); a.download = '時念備份-' + dayKey(todayT()) + '.json'; document.body.appendChild(a); a.click(); a.remove(); dl = true; } catch (e) { }
+    openSheet({ kind: 'backup', text: t, dl: dl });
+  },
+  copybk() { copyText(A.sheet.text, '已複製備份內容'); },
+  impok() { const n = A._imp || []; A.events = n; A._imp = null; saveEvents(); closeSheet(); render(); toast('已匯入 ' + n.length + ' 個日子'); },
+  sreset() { A.set = Object.assign({}, SET_DEF); A.lay = Object.assign({}, LAY_DEF); Snd.set = A.set; store(KEY.set, A.set); store(KEY.lay, A.lay); render(); toast('外觀和音效已恢復預設'); },
+  clearall() { openSheet({ kind: 'confirm', title: '刪掉所有日子？', text: '這支手機上的 ' + A.events.length + ' 個日子都會刪掉，找不回來。建議先匯出備份。', ok: 'clearok', okText: '全部刪掉', danger: true }); },
+  clearok() { A.events = []; A.flips = {}; saveEvents(); closeSheet(); render(); toast('已刪掉所有日子'); },
+
+  /* 版面設計室 */
+  sttab(v) { A.studio.tab = v; render(); },
+  stzoom() { A.studio.zoom = !A.studio.zoom; render(); },
+  sttheme(v) { Object.assign(A.studio.draft, { theme: v }); render(); },
+  stpreset(v) { const p = PRESETS.find((x) => x.label === v); Object.assign(A.studio.draft, { recent: p.recent, next: p.next, addPos: p.addPos }); render(); },
+  stshade(v) { A.studio.draft.shade = v; render(); },
+  stkeep(v) { A.studio.draft.keep = v === '1'; render(); },
+  stnew(v) { A.studio.draft.newColor = +v; render(); },
+  stlay(v) { A.studio.draft[v.slice(0, -1)] = v.slice(-1); render(); },
+  stadd(v) { A.studio.draft.addPos = v; render(); },
+  stbg(v) { A.studio.draft.bg = v; render(); },
+  streset() { A.studio.draft = Object.assign({}, LAY_DEF); render(); toast('已換回預設（還沒儲存）', 'warn'); },
+  stcancel() { const dirty = !sameLay(A.studio.draft, A.lay); A.studio = null; A.screen = 'settings'; render(); toast(dirty ? '已取消，版面沒有改' : '沒有改動', dirty ? 'ok' : 'warn'); },
+  stsave() { if (sameLay(A.studio.draft, A.lay)) { toast('沒有改動', 'warn'); return; } A.lay = Object.assign({}, A.studio.draft); store(KEY.lay, A.lay); A.studio.draft = Object.assign({}, A.lay); Snd.play('melody'); render(); toast('已套用新的版面'); },
+  stback() { if (!sameLay(A.studio.draft, A.lay)) openSheet({ kind: 'leave', from: 'studio' }); else { A.studio = null; A.screen = 'settings'; render(); } }
+};
+
+/* ---------- 事件 ---------- */
+const SND_SEL = '.opt,.b3,.row,.mini,.tile,.rb,.sw,.seg button,.nav button,.danger,.cell,.lrow,.wheel button';
+let lp_t = null, lp_xy = null, lp_fired = false;
+$app.addEventListener('click', (ev) => {
+  if (lp_fired) { lp_fired = false; ev.preventDefault(); return; }
+  const el = ev.target.closest('[data-a]'); if (!el || !$app.contains(el)) return;
+  const a = el.dataset.a, fn = ACT[a]; if (!fn) return;
+  if (el.tagName !== 'A') ev.preventDefault();
+  if (!NOSND[a] && el.matches(SND_SEL)) Snd.play(A.set.btn);
+  fn(el.dataset.v, el, ev);
+});
+$app.addEventListener('input', (ev) => {
+  const el = ev.target, k = el.dataset && el.dataset.in; if (!k) return;
+  const v = el.value;
+  if (k === 'name' || k === 'note' || k === 'family') { A.edit.f[k] = v; if (k === 'name') updateEditPreview(); else { const u = $('#eunsaved'); if (u) u.innerHTML = editDirty() ? '<span class="unsaved">還沒儲存喔</span>' : ''; } }
+  else if (k === 'q') { A.all.q = v; const l = $('#alllist'); if (l) l.innerHTML = allListHTML(); }
+  else if (k === 'vol') { A.set.vol = +v; store(KEY.set, A.set); const t = $('#volv'); if (t) t.textContent = v; clearTimeout(A._vt); A._vt = setTimeout(() => Snd.play(A.set.btn), 120); }
+  else if (k === 'bless') { A.sheet.text = v; const e = eventById(A.sheet.id), ln = $('#blink'); if (ln && e) ln.href = 'https://line.me/R/share?text=' + encodeURIComponent(blessText(e, A.sheet)); }
+});
+$app.addEventListener('change', (ev) => {
+  const el = ev.target, k = el.dataset && el.dataset.file; if (!k || !el.files || !el.files[0]) return;
+  const file = el.files[0];
+  if (k === 'photo') resizePhoto(file, (url) => { setF({ photo: url }); toast('照片放好了'); });
+  if (k === 'import') {
+    const fr = new FileReader();
+    fr.onload = () => {
+      try {
+        const d = JSON.parse(fr.result), arr = Array.isArray(d) ? d : d.events;
+        if (!Array.isArray(arr)) throw new Error('x');
+        A._imp = arr.filter((o) => o && typeof o === 'object' && TL[o.type]).map(normEvent);
+        if (!A._imp.length) throw new Error('x');
+        openSheet({ kind: 'confirm', title: '匯入 ' + A._imp.length + ' 個日子？', text: '會取代這支手機上現在的 ' + A.events.length + ' 個日子。', ok: 'impok', okText: '匯入' });
+      } catch (e) { toast('這個檔案看不懂，是時念的備份嗎？', 'bad'); }
+    };
+    fr.readAsText(file);
+  }
+  el.value = '';
+});
+/* 長按卡片＝更多選項 */
+$app.addEventListener('pointerdown', (ev) => {
+  const key = ev.target.closest('[data-key]');
+  if (key) { key.classList.add('dn'); Snd.play('cream'); A.relax.keys++; const kc = $('#kc'); if (kc) kc.textContent = A.relax.keys; return; }
+  const sky = ev.target.closest('#sky');
+  if (sky) {
+    const r = sky.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top;
+    const scale = [523, 587, 659, 784, 880, 1047, 1175, 1319], i = Math.max(0, Math.min(7, Math.floor((1 - y / r.height) * 8)));
+    Snd.note(scale[i]);
+    const cols = ['#FFD27A', '#FFB3CF', '#C7B4F0', '#FFF0A8', '#A9D4F5'];
+    for (let n = 0; n < 7; n++) {
+      const s = document.createElement('span'), ang = Math.random() * Math.PI * 2, dist = 30 + Math.random() * 50;
+      s.className = 'spark'; s.style.left = x + 'px'; s.style.top = y + 'px';
+      s.style.setProperty('--dx', Math.cos(ang) * dist + 'px'); s.style.setProperty('--dy', Math.sin(ang) * dist + 'px');
+      s.innerHTML = star(10 + Math.round(Math.random() * 12), cols[n % cols.length]);
+      sky.appendChild(s); setTimeout(() => s.remove(), 1200);
+    }
+    return;
+  }
+  const el = ev.target.closest('[data-lp]'); if (!el) return;
+  lp_fired = false; lp_xy = [ev.clientX, ev.clientY];
+  clearTimeout(lp_t);
+  lp_t = setTimeout(() => { lp_fired = true; Snd.play(A.set.btn); try { navigator.vibrate && navigator.vibrate(15); } catch (e) { } openSheet({ kind: 'menu', id: el.dataset.lp, part: null }); }, 520);
+});
+const lpCancel = () => { clearTimeout(lp_t); document.querySelectorAll('.key.dn').forEach((k) => k.classList.remove('dn')); };
+$app.addEventListener('pointerup', lpCancel); $app.addEventListener('pointercancel', lpCancel); $app.addEventListener('pointerleave', lpCancel);
+$app.addEventListener('pointermove', (ev) => { if (lp_xy && Math.hypot(ev.clientX - lp_xy[0], ev.clientY - lp_xy[1]) > 10) clearTimeout(lp_t); });
+$app.addEventListener('contextmenu', (ev) => { if (ev.target.closest('[data-lp],[data-key]')) ev.preventDefault(); });
+document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') { if ($fx.innerHTML) $fx.innerHTML = ''; else if (A.sheet) ACT[A.sheet.kind === 'date' ? 'dcancel' : 'close'](); } });
+/* 跨過午夜、切回 App 時重算 */
+let lastDay = todayT();
+function dayCheck() { const t = todayT(); if (t !== lastDay) { lastDay = t; if (!A.sheet && A.screen !== 'edit') render(); checkCelebrate(); } }
+document.addEventListener('visibilitychange', () => { if (!document.hidden) dayCheck(); });
+setInterval(dayCheck, 60000);
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (A.set.dark === 'auto') render(); }); } catch (e) { }
+
+/* ---------- 啟動 ---------- */
+(function boot() {
+  const saved = load(KEY.ev, null);
+  A.events = Array.isArray(saved) ? saved.filter((o) => o && TL[o.type]).map(normEvent) : [];
+  Snd.set = A.set;
+  render();
+  if (A.set.splash) {
+    $fx.innerHTML = splashHTML();
+    setTimeout(() => { const s = $('#splash'); if (s) s.classList.add('out'); }, 1050);
+    setTimeout(() => { if ($('#splash')) $fx.innerHTML = ''; checkCelebrate(); }, 1450);
+  } else checkCelebrate();
+})();
+}
+</script>
+</body>
+</html>
